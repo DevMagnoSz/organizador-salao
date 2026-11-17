@@ -8,7 +8,7 @@ Agenda pessoal (um único usuário) em PWA, usada no iPhone a partir da tela de 
 - **Frontend:** Vite + React, `vite-plugin-pwa` em modo `injectManifest` (SW próprio em `web/sw.js`, só guarda os arquivos do app). `base: './'` — funciona em qualquer subpasta.
 - **Dados:** IndexedDB nativo (`web/src/servicos/bancoLocal.js`), sem Dexie — menos código carregado. Datas em UTC (ISO 8601).
 - **Backup:** arquivo `.json` criptografado (gzip + AES-GCM, chave por PBKDF2 da frase-senha) em `dominio/backup.js`; salvo pelo Compartilhar do iOS no app Arquivos. Restaurar substitui tudo.
-- **Sem login e sem notificações** (decisão da usuária): a proteção é o bloqueio do iPhone; não há lembretes.
+- **Sem login e sem notificações** (decisão da usuária): a proteção é o bloqueio do iPhone (mais o código/Face ID da aba Senhas); não há lembretes.
 - **CSS:** CSS puro com variáveis. Sem biblioteca de componentes até haver motivo real.
 - **Testes:** `node:test`, só para lógica (`web/src/dominio/*.test.js`).
 
@@ -50,7 +50,7 @@ CSS de cada tela ou componente fica ao lado dele (`TelaHoje.css`).
 8. A data do último backup fica em `localStorage`.
 9. Senhas (aba Senhas, no padrão do app Senhas do iPhone). Credencial: `id`, `tipo` (`conta` | `wifi`), `titulo`, `usuario`, `senha`, `site`, `notas`, `segredo_2fa` (base32), `updated_at`, `deleted_at`.
     - Tela inicial: cartões Todas (todas as ativas, contas e Wi-Fi) e Apagadas (30 dias, depois some; Recuperar ou Apagar agora), e um cartão por grupo criado. Nas listas, senha fraca ou repetida aparece em vermelho na linha e o código 2FA (6 dígitos, 30 s) aparece ao vivo.
-    - Proteção: só o bloqueio do iPhone (escolha da usuária). As senhas ficam legíveis no IndexedDB do aparelho e criptografadas no arquivo de backup — nunca registrá-las em log.
+    - Proteção: a aba Senhas abre com um código de 4 a 8 números (criado na primeira vez, digitado duas vezes) ou com Face ID (WebAuthn com o autenticador do iPhone; ativa/desativa em Ajustes). Bloqueia de novo ao trocar de aba ou sair do app (`hooks/useBloqueioSenhas.js`). O código não é guardado, só o resumo SHA-256 com sal, em `localStorage`. É uma porta de tela: as senhas continuam legíveis no IndexedDB do aparelho e criptografadas no arquivo de backup — nunca registrá-las em log.
     - Grupos criados pela usuária (como "Grupos" no app do iPhone): `grupos_senhas` com `id` (UUID, chave primária), `nome` (único, sem diferenciar maiúsculas), `updated_at`. A credencial aponta pelo `grupo_id` (referência por id, nunca pelo nome) — renomear não perde nada. Apagar um grupo não apaga senhas: elas ficam sem grupo e continuam em Todas. Uma credencial está em no máximo um grupo.
     - Ícone de cada conta: o do próprio site (campo `site`), carregado direto dele (`/apple-touch-icon.png`, depois `/favicon.ico`) — nunca por serviço de terceiros (não expor a lista de sites). Sem campo Site, usa o nome quando ele é um endereço ("gmail.com"). Sem site ou sem ícone: a inicial do nome.
     - Listas e busca sempre em ordem alfabética pelo nome (sem diferenciar maiúsculas nem acentos).

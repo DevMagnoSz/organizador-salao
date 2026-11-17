@@ -5,6 +5,7 @@ import { useSenhas } from './hooks/useSenhas.js';
 import { useBackup } from './hooks/useBackup.js';
 import { useAtualizacao } from './hooks/useAtualizacao.js';
 import { useFinancas } from './hooks/useFinancas.js';
+import { useBloqueioSenhas } from './hooks/useBloqueioSenhas.js';
 import { BarraAbas } from './componentes/BarraAbas.jsx';
 import { BotaoNovaAtividade } from './componentes/BotaoNovaAtividade.jsx';
 import { MenuAcoesAtividade } from './componentes/MenuAcoesAtividade.jsx';
@@ -17,6 +18,7 @@ import { TelaMes } from './telas/TelaMes.jsx';
 import { TelaAjustes } from './telas/TelaAjustes.jsx';
 import { FluxoFinancas } from './telas/financas/FluxoFinancas.jsx';
 import { FluxoSenhas } from './telas/senhas/FluxoSenhas.jsx';
+import { TelaBloqueioSenhas } from './telas/senhas/TelaBloqueioSenhas.jsx';
 import { TelaFormularioAtividade } from './telas/TelaFormularioAtividade.jsx';
 import './App.css';
 
@@ -32,7 +34,8 @@ export default function App() {
   const [recepcao, setRecepcao] = useState(true); // cumprimento uma vez a cada abertura do app
   const [menu, setMenu] = useState(null); // atividade com o menu "…" aberto
   const financas = useFinancas(aba === 'financas' && estado.situacao === 'pronto');
-  const senhas = useSenhas(aba === 'senhas' && estado.situacao === 'pronto');
+  const bloqueio = useBloqueioSenhas();
+  const senhas = useSenhas(aba === 'senhas' && bloqueio.desbloqueado && estado.situacao === 'pronto');
 
   if (estado.situacao === 'carregando') return null;
   if (estado.situacao === 'erro') {
@@ -95,7 +98,16 @@ export default function App() {
             aoTentarDeNovo={financas.recarregar}
           />
         )}
-        {aba === 'senhas' && (
+        {aba === 'senhas' && !bloqueio.desbloqueado && (
+          <TelaBloqueioSenhas
+            configurado={bloqueio.configurado}
+            faceIdAtivo={bloqueio.faceIdAtivo}
+            aoCriar={bloqueio.criarCodigo}
+            aoEntrar={bloqueio.entrarComCodigo}
+            aoUsarFaceId={bloqueio.entrarComFaceId}
+          />
+        )}
+        {aba === 'senhas' && bloqueio.desbloqueado && (
           <FluxoSenhas
             credenciais={senhas.credenciais}
             grupos={senhas.grupos}
@@ -115,6 +127,7 @@ export default function App() {
         {aba === 'ajustes' && (
           <TelaAjustes
             backup={backup}
+            bloqueio={bloqueio}
           />
         )}
         {(aba === 'hoje' || aba === 'mes') && (
@@ -124,7 +137,7 @@ export default function App() {
           />
         )}
       </div>
-      <BarraAbas abaAtual={aba} aoMudarAba={setAba} />
+      <BarraAbas abaAtual={aba} aoMudarAba={(nova) => { if (nova !== 'senhas') bloqueio.bloquear(); setAba(nova); }} />
       {recepcao && <Recepcao agora={agora} aoTerminar={fecharRecepcao} />}
       {menu && (
         <MenuAcoesAtividade

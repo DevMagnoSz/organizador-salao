@@ -1,0 +1,65 @@
+.bloqueio-senhas {
+  height: 100%;
+  overflow-y: auto;
+  display: grid;
+  align-content: center;
+  padding: env(safe-area-inset-top) var(--margem-lateral) 24px;
+}
+
+.bloqueio-senhas__form {
+  display: grid;
+  gap: 8px;
+}
+
+.bloqueio-senhas h1 {
+  font: var(--texto-titulo-tela);
+  letter-spacing: -.02em;
+}
+
+.bloqueio-senhas__ajuda {
+  margin-bottom: 12px;
+  font: var(--texto-meta);
+  color: var(--muted);
+}
+
+.bloqueio-senhas label {
+  font: var(--texto-rotulo);
+  color: var(--muted);
+}
+
+.bloqueio-senhas input {
+  min-height: var(--alvo-toque);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--raio-controle);
+  background: var(--surface);
+  font: var(--texto);
+  letter-spacing: .3em;
+}
+
+.bloqueio-senhas__erro {
+  font: var(--texto-meta);
+  color: var(--danger);
+}
+
+.bloqueio-senhas__principal,
+.bloqueio-senhas__secundario {
+  min-height: var(--alvo-toque);
+  margin-top: 8px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  font: var(--texto);
+  font-weight: 600;
+  transition: transform var(--transicao-toque);
+}
+
+.bloqueio-senhas__principal { background: var(--ink); color: var(--bg); }
+.bloqueio-senhas__secundario { background: none; color: var(--accent); }
+
+.bloqueio-senhas__principal:active,
+.bloqueio-senhas__secundario:active { transform: scale(.98); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bloqueio-senhas__principal,
+  .bloqueio-senhas__secundario { transition: none; }
+}
