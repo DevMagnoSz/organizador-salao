@@ -1,0 +1,8 @@
+// Publicação na Cloudflare (Workers com arquivos estáticos): só serve o build do app, sem código de servidor.
+{
+  "name": "gerente-pessoal",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./web/dist"
+  }
+}
