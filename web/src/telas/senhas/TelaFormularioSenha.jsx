@@ -1,14 +1,12 @@
 import { useState } from 'react';
-import { lerSegredo } from '../../dominio/totp.js';
 import { gerarSenhaForte } from '../../dominio/senhaForte.js';
 import './TelaFormularioSenha.css';
 
-function Campo({ id, rotulo, ajuda, children }) {
+function Campo({ id, rotulo, children }) {
   return (
     <div className="formulario-senha__campo">
       <label htmlFor={id}>{rotulo}</label>
       {children}
-      {ajuda && <p id={`${id}-ajuda`} className="formulario-senha__ajuda">{ajuda}</p>}
     </div>
   );
 }
@@ -22,7 +20,6 @@ export function TelaFormularioSenha({ credencial, tipo: tipoInicial = 'conta', g
   const [usuario, setUsuario] = useState(credencial?.usuario ?? '');
   const [senha, setSenha] = useState(credencial?.senha ?? '');
   const [site, setSite] = useState(credencial?.site ?? '');
-  const [segredo, setSegredo] = useState(credencial?.segredo_2fa ?? '');
   const [notas, setNotas] = useState(credencial?.notas ?? '');
   const [grupoId, setGrupoId] = useState(credencial?.grupo_id ?? grupoInicial ?? '');
   const [senhaVisivel, setSenhaVisivel] = useState(false);
@@ -34,14 +31,6 @@ export function TelaFormularioSenha({ credencial, tipo: tipoInicial = 'conta', g
   async function enviar(evento) {
     evento.preventDefault();
     if (!titulo.trim()) return setErro('Informe o nome.');
-    let segredoNormalizado = '';
-    if (!wifi && segredo.trim()) {
-      try {
-        segredoNormalizado = lerSegredo(segredo);
-      } catch (falha) {
-        return setErro(falha.message);
-      }
-    }
     setErro('');
     setEnviando(true);
     try {
@@ -53,7 +42,7 @@ export function TelaFormularioSenha({ credencial, tipo: tipoInicial = 'conta', g
         senha,
         site: wifi ? '' : site,
         notas,
-        segredo_2fa: segredoNormalizado,
+        segredo_2fa: wifi ? '' : (credencial?.segredo_2fa ?? ''), // sem campo no formulário; editar preserva a chave existente
         grupo_id: grupoId || null,
         deleted_at: null,
       });
@@ -122,12 +111,6 @@ export function TelaFormularioSenha({ credencial, tipo: tipoInicial = 'conta', g
             <Campo id="campo-site" rotulo="Site">
               <input id="campo-site" name="site" type="url" inputMode="url" autoComplete="off"
                 autoCapitalize="none" spellCheck={false} value={site} onChange={(e) => setSite(e.target.value)} />
-            </Campo>
-            <Campo id="campo-segredo" rotulo="Chave de verificação"
-              ajuda="Cole a chave ou o link otpauth:// do autenticador.">
-              <input id="campo-segredo" name="segredo_2fa" type="text" autoComplete="off"
-                autoCapitalize="none" spellCheck={false} aria-describedby="campo-segredo-ajuda"
-                value={segredo} onChange={(e) => setSegredo(e.target.value)} />
             </Campo>
           </>
         )}

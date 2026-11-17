@@ -90,7 +90,6 @@
   padding-right: 44px;
 }
 
-.formulario-senha__ajuda { font: var(--texto-meta); color: var(--muted); }
 
 .formulario-senha__senha { position: relative; }
 .formulario-senha__senha input { padding-right: 52px; }
