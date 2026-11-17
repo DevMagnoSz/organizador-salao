@@ -1,0 +1,22 @@
+.linha-gasto {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: var(--texto);
+  color: var(--ink);
+  transition: transform var(--transicao-toque);
+}
+.linha-gasto:active { transform: scale(.98); }
+
+.linha-gasto__textos { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.linha-gasto__titulo,
+.linha-gasto__secundario { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linha-gasto__titulo { font-weight: 500; }
+.linha-gasto__secundario { font: var(--texto-meta); color: var(--muted); }
+.linha-gasto__valor { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }

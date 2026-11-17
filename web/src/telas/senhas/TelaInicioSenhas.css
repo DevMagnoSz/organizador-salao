@@ -1,0 +1,78 @@
+.inicio-senhas {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) var(--margem-lateral) 0;
+}
+
+.inicio-senhas__corpo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: var(--espaco-botao-flutuante);
+}
+
+.inicio-senhas__titulo { padding: 8px 0 16px; font: var(--texto-titulo-tela); letter-spacing: -.02em; }
+
+.inicio-senhas__busca { position: relative; margin-bottom: 20px; }
+.inicio-senhas__busca svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.inicio-senhas__busca input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px 10px 40px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: var(--surface);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.inicio-senhas__grade { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.inicio-senhas__secao {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  align-content: space-between;
+  row-gap: 8px;
+  min-height: 84px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--raio-cartao);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  transition: transform var(--transicao-toque);
+}
+.inicio-senhas__secao:active { transform: scale(.98); }
+
+.inicio-senhas__contagem {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--texto-titulo-cartao);
+}
+.inicio-senhas__chevron { flex: none; color: var(--muted); }
+.inicio-senhas__nome { grid-column: 1 / -1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+
+.inicio-senhas__vazio { margin-top: 40px; text-align: center; color: var(--muted); }
+
+.inicio-senhas__erro { display: grid; justify-items: start; gap: 12px; }
+.inicio-senhas__erro p { color: var(--danger); font: var(--texto-meta); }
+.inicio-senhas__erro button {
+  min-height: var(--alvo-toque);
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}

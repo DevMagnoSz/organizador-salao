@@ -1,0 +1,33 @@
+/* Base do formulário (barra, campos, selects) vem de ../senhas/TelaFormularioSenha.css. */
+
+.formulario-senha__campo .formulario-gasto__valor { position: relative; }
+.formulario-gasto__valor span {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 600 20px/1 var(--fonte);
+  color: var(--muted);
+  pointer-events: none;
+}
+.formulario-senha__campo .formulario-gasto__valor input {
+  min-height: 60px;
+  padding-left: 52px;
+  font: 600 28px/1.2 var(--fonte);
+  font-variant-numeric: tabular-nums;
+}
+
+.formulario-gasto__rotulo { font: var(--texto-rotulo); color: var(--muted); }
+
+.formulario-gasto__excluir {
+  min-height: 48px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: var(--surface);
+  color: var(--danger);
+  font-weight: 600;
+  transition: transform var(--transicao-toque);
+}
+.formulario-gasto__excluir:active { transform: scale(.98); }
+.formulario-gasto__excluir:disabled { opacity: .6; }

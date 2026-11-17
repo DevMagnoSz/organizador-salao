@@ -1,0 +1,31 @@
+.icone-credencial {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--surface), var(--ink) 8%);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.icone-credencial--grande {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  font-size: 24px;
+}
+
+/* Ícone do site: fundo claro fixo, porque muitos favicons são escuros ou transparentes. */
+.icone-credencial--site {
+  overflow: hidden;
+  background: var(--fundo-icone-site);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.icone-credencial--site img {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}

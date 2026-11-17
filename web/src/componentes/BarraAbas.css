@@ -1,0 +1,22 @@
+.barra-abas {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 4px max(12px, env(safe-area-inset-left)) env(safe-area-inset-bottom) max(12px, env(safe-area-inset-right));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+
+.barra-abas__aba {
+  min-height: var(--altura-abas);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 500 11px/1.2 var(--fonte);
+}
+
+.barra-abas__aba[aria-current="page"] { color: var(--ink); font-weight: 600; }

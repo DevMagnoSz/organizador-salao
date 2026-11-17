@@ -1,0 +1,17 @@
+.tela-erro {
+  min-height: 100%;
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  padding: env(safe-area-inset-top) var(--margem-lateral) env(safe-area-inset-bottom);
+}
+.tela-erro h1 { font: var(--texto-titulo-cartao); text-wrap: balance; }
+.tela-erro p { color: var(--muted); }
+.tela-erro button {
+  min-height: 52px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}

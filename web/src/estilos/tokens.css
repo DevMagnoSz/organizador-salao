@@ -1,0 +1,43 @@
+/* Tokens de design (ver CLAUDE.md, Design). Uma paleta só (cores do iPhone), só tema claro. */
+
+:root {
+  --fonte: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --texto-titulo-tela: 600 34px/1.1 var(--fonte);
+  --texto-titulo-cartao: 600 22px/1.2 var(--fonte);
+  --texto: 400 16px/1.5 var(--fonte);
+  --texto-meta: 400 14px/1.4 var(--fonte);
+  --texto-rotulo: 600 13px/1.4 var(--fonte);
+
+  --raio-cartao: 16px;
+  --raio-controle: 20px;
+  --raio-chip: 99px;
+  --margem-lateral: 20px;
+  --alvo-toque: 44px;
+  --transicao-toque: 120ms ease;
+  --altura-abas: 56px;
+  --espaco-botao-flutuante: 96px; /* respiro no fim das listas para o + não cobrir o último item */
+
+  --line: color-mix(in srgb, var(--ink) 10%, transparent);
+
+  /* Seções da aba Senhas: círculo colorido com símbolo branco (padrão do app Senhas do iPhone).
+     Tons sóbrios; símbolo branco com contraste ≥ 3:1. */
+  --cor-secao-todas: #3f6f9e;
+  --cor-secao-apagadas: #7a756f;
+  --cor-secao-simbolo: #ffffff;
+  --fundo-icone-site: #ffffff; /* favicons costumam ser escuros ou transparentes */
+
+  /* Cor da atividade (escolhida no formulário). "padrão" é a cor de destaque. */
+  --cor-atividade-padrao: var(--accent);
+  --cor-atividade-azul: #3f6f9e;
+  --cor-atividade-petroleo: #2f7f8a;
+  --cor-atividade-ambar: #b8862b;
+  --cor-atividade-terracota: #b0473a;
+  --cor-atividade-grafite: #6b6763;
+}
+
+/* ---------- Cores do sistema do iPhone (única paleta; só tema claro) ---------- */
+:root {
+  --bg: #f2f2f7; --surface: #ffffff; --ink: #000000; --muted: #6c6c70;
+  --accent: #007aff; --accent-ink: #ffffff; --danger: #d70015;
+  color-scheme: light;
+}

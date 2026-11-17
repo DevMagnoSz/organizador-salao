@@ -1,0 +1,99 @@
+.menu-acoes {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90%;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-cartao) var(--raio-cartao) 0 0;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.menu-acoes__conteudo {
+  display: grid;
+  gap: 12px;
+  padding: 8px var(--margem-lateral) calc(16px + env(safe-area-inset-bottom));
+}
+.menu-acoes[open] {
+  animation: menu-acoes-subir 200ms ease-out;
+}
+.menu-acoes::backdrop { background: color-mix(in srgb, #000 40%, transparent); }
+
+@keyframes menu-acoes-subir {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-acoes[open] { animation: none; }
+}
+
+.menu-acoes__alca {
+  width: 36px;
+  height: 5px;
+  margin: 0 auto;
+  border-radius: var(--raio-chip);
+  background: var(--line);
+}
+
+.menu-acoes__cabecalho { display: grid; gap: 2px; }
+.menu-acoes__titulo {
+  margin: 0;
+  font: 600 17px/1.3 var(--fonte);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.menu-acoes__meta {
+  margin: 0;
+  font: var(--texto-meta);
+  color: var(--muted);
+}
+
+.menu-acoes__cartao {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--raio-cartao);
+  background: var(--surface);
+}
+
+.menu-acoes__acao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--texto);
+  text-align: left;
+  cursor: pointer;
+}
+.menu-acoes__acao + .menu-acoes__acao { border-top: 1px solid var(--line); }
+.menu-acoes__acao:disabled { opacity: .6; cursor: default; }
+.menu-acoes__acao--perigo { color: var(--danger); }
+
+.menu-acoes__erro {
+  margin: 0;
+  font: var(--texto-meta);
+  color: var(--danger);
+}
+
+.menu-acoes__cancelar {
+  width: 100%;
+  min-height: 52px;
+  margin-top: -4px; /* 8px acima do cartão, somados ao gap de 12px */
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 16px/1.5 var(--fonte);
+  cursor: pointer;
+}
+.menu-acoes__cancelar:active { transform: scale(.98); transition: transform var(--transicao-toque); }

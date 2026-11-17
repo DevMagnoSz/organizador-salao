@@ -1,0 +1,12 @@
+/* Casca do app logado: tela atual em cima, barra de abas embaixo, + flutuando sobre a tela. */
+.casca {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.casca__tela {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}

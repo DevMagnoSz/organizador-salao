@@ -1,0 +1,18 @@
+.segmentos {
+  display: grid;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--raio-controle);
+  background: var(--surface);
+}
+.segmentos button {
+  min-height: var(--alvo-toque);
+  padding: 0 8px;
+  border: 0;
+  border-radius: calc(var(--raio-controle) - 3px);
+  background: none;
+  font-weight: 500;
+  transition: transform var(--transicao-toque);
+}
+.segmentos button:active { transform: scale(.98); }
+.segmentos button[aria-checked="true"] { background: var(--bg); font-weight: 600; }

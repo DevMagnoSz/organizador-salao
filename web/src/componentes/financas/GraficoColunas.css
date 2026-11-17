@@ -1,0 +1,29 @@
+.grafico-colunas { display: grid; gap: 8px; }
+
+.grafico-colunas__leitura { min-height: 22px; font: var(--texto-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.grafico-colunas__area,
+.grafico-colunas__rotulos { display: flex; gap: 2px; }
+
+.grafico-colunas__area { height: 160px; align-items: stretch; }
+
+.grafico-colunas__coluna {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--surface);
+}
+.grafico-colunas__barra {
+  display: block;
+  width: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.grafico-colunas__coluna[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+.grafico-colunas__rotulos { font-size: 11px; line-height: 1.2; color: var(--muted); font-variant-numeric: tabular-nums; }
+.grafico-colunas__rotulo { flex: 1; min-width: 0; display: flex; justify-content: center; white-space: nowrap; }

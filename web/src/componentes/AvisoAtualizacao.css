@@ -1,0 +1,27 @@
+.aviso-atualizacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: calc(env(safe-area-inset-top) + 8px) var(--margem-lateral) 0;
+  padding: 4px 4px 4px 16px;
+  border-radius: var(--raio-controle);
+  background: var(--surface);
+  font: var(--texto-meta);
+  color: var(--ink);
+}
+
+.aviso-atualizacao button {
+  min-height: var(--alvo-toque);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  transition: transform var(--transicao-toque);
+}
+
+.aviso-atualizacao button:active {
+  transform: scale(.98);
+}

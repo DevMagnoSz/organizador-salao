@@ -1,0 +1,53 @@
+.recepcao {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: env(safe-area-inset-top) var(--margem-lateral) env(safe-area-inset-bottom);
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  text-align: center;
+  animation: recepcao-entrada 400ms ease both;
+  transition: opacity 300ms ease;
+}
+
+/* O efeito de hover dos botões (base.css) não vale aqui: a recepção cobre a tela toda. */
+button.recepcao:hover { opacity: 1; }
+button.recepcao.recepcao--saindo { opacity: 0; }
+
+.recepcao__emoji {
+  font-size: 72px;
+  line-height: 1;
+  margin-bottom: 12px;
+  animation: recepcao-emoji 600ms cubic-bezier(.2, 1.4, .4, 1) both;
+}
+
+.recepcao__titulo {
+  font: var(--texto-titulo-tela);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+.recepcao__subtitulo { font: var(--texto); color: var(--muted); text-wrap: balance; }
+
+.recepcao--madrugada .recepcao__subtitulo { color: var(--danger); font-weight: 600; }
+
+.recepcao__dica {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) + 32px);
+  left: 0;
+  right: 0;
+  font: var(--texto-meta);
+  color: var(--muted);
+}
+
+@keyframes recepcao-entrada { from { opacity: 0; } }
+@keyframes recepcao-emoji { from { transform: scale(.4); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .recepcao, .recepcao__emoji { animation: none; transition: none; }
+}

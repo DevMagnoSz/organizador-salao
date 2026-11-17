@@ -1,0 +1,19 @@
+.grafico-barras { list-style: none; padding: 0; display: grid; gap: 16px; }
+
+.grafico-barras__item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+.grafico-barras__nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.grafico-barras__valor { font: var(--texto-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.grafico-barras__trilho {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: var(--raio-chip);
+  background: var(--surface);
+  overflow: hidden;
+}
+.grafico-barras__barra { display: block; height: 100%; border-radius: var(--raio-chip); background: var(--accent); }

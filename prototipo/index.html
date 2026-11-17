@@ -1,0 +1,136 @@
+<title>Propostas visuais da agenda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  /* Paletas e fontes da skill taste (library/palettes.json, library/type.json) */
+  .v-a { --bg:#f7f9fa; --surface:#ecf0f2; --ink:#1f3038; --muted:#5d6b72; --accent:#0d7480; --accent-ink:#fff;
+         --display:"Instrument Sans"; --text:"Instrument Sans"; --display-w:600; --display-track:-0.02em; }
+  .v-b { --bg:#f3f1ec; --surface:#e6e2d9; --ink:#1d2530; --muted:#5a6270; --accent:#2c5877; --accent-ink:#fff;
+         --display:"Instrument Serif"; --text:"Instrument Sans"; --display-w:400; --display-track:0; }
+  .v-c { --bg:#eeecea; --surface:#e4e1dd; --ink:#333231; --muted:#6b6763; --accent:#5c6b54; --accent-ink:#fff;
+         --display:"Albert Sans"; --text:"Albert Sans"; --display-w:600; --display-track:-0.02em; }
+
+  /* Moldura da página (fora dos celulares): segue o tema de quem vê */
+  :root { --page:#dcdcd8; --page-ink:#1a1a1a; --page-muted:#4d4d4a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page:#1b1c1d; --page-ink:#f0f0ee; --page-muted:#a9aaa6; color-scheme: dark } }
+  :root[data-theme="dark"] { --page:#1b1c1d; --page-ink:#f0f0ee; --page-muted:#a9aaa6; color-scheme: dark }
+
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--page-ink); font: 16px/1.5 system-ui, -apple-system, sans-serif;
+         padding-block: 32px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .intro { max-width: 1240px; margin: 0 auto 28px; }
+  .intro h1 { font-size: 22px; font-weight: 600; text-wrap: balance; }
+  .intro p { color: var(--page-muted); max-width: 60ch; }
+  .grid { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; }
+  figure { display: grid; gap: 12px; justify-items: center; }
+  figcaption { font-size: 14px; color: var(--page-muted); text-align: center; max-width: 340px; }
+  figcaption b { display: block; font-size: 16px; color: var(--page-ink); }
+
+  /* Moldura de iPhone 390×844 */
+  .phone { width: 390px; max-width: calc(100vw - 32px); height: 844px; border-radius: 48px; overflow: hidden;
+           box-shadow: 0 0 0 10px #111, 0 0 0 11px #444, 0 24px 60px rgba(0,0,0,.25); position: relative;
+           background: var(--bg); color: var(--ink); font-family: var(--text), system-ui, sans-serif;
+           display: flex; flex-direction: column; }
+  .status { height: 54px; flex: none; display: flex; justify-content: space-between; align-items: center;
+            padding: 0 32px; font-size: 15px; font-weight: 600; }
+
+  .app-head { padding: 8px 20px 16px; }
+  .app-head .dia { font-size: 14px; color: var(--muted); }
+  .app-head .dia::first-letter { text-transform: uppercase; }
+  .app-head h2 { font-family: var(--display), serif; font-weight: var(--display-w); letter-spacing: var(--display-track);
+                 font-size: 34px; line-height: 1.1; }
+  .resumo { margin-top: 6px; color: var(--muted); font-size: 15px; }
+
+  .lista { flex: 1; overflow-y: auto; padding: 0 20px 16px; }
+  .grupo { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
+           margin: 20px 0 8px; }
+
+  .proxima { background: var(--accent); color: var(--accent-ink); border-radius: 16px; padding: 16px; }
+  .proxima .hora { font-size: 14px; opacity: .85; }
+  .proxima .titulo { font-family: var(--display), serif; font-weight: var(--display-w); font-size: 22px; line-height: 1.2; margin: 2px 0 8px; }
+  .proxima .meta { font-size: 14px; opacity: .85; display: flex; gap: 6px; align-items: center; }
+
+  .item { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0;
+          border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+  .item:last-child { border-bottom: 0; }
+  .check { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent);
+           display: grid; place-items: center; position: relative; }
+  .check::before { content: ""; position: absolute; inset: -9px; } /* alvo de toque de 44px */
+  .feita .check { background: var(--accent); border-color: var(--accent); }
+  .feita .check::after { content: ""; width: 10px; height: 6px; border: 2px solid var(--accent-ink); border-top: 0; border-right: 0;
+                         transform: translateY(-1px) rotate(-45deg); }
+  .item .corpo { flex: 1; min-width: 0; }
+  .item .titulo { font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .meta { font-size: 14px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .feita .titulo { color: var(--muted); text-decoration: line-through; font-weight: 400; }
+  .tag { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--surface); color: var(--muted); }
+  svg.ic { width: 14px; height: 14px; flex: none; }
+
+  .rodape { flex: none; padding: 12px 20px calc(12px + 20px); background: var(--bg);
+            border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+  .sync { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 10px; display: flex; gap: 6px; justify-content: center; align-items: center; }
+  .sync i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .nova { width: 100%; min-height: 52px; border: 0; border-radius: 14px; background: var(--ink); color: var(--bg);
+          font: 600 17px var(--text), system-ui, sans-serif; display: flex; gap: 8px; justify-content: center; align-items: center;
+          transition: transform .12s ease, opacity .12s ease; cursor: pointer; }
+  .nova:active { transform: scale(.98); opacity: .9; }
+  .home-bar { position: absolute; bottom: 8px; left: 50%; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--ink); opacity: .85; }
+
+  @media (prefers-reduced-motion: reduce) { .nova { transition: none; } }
+</style>
+<header class="intro">
+  <h1>Tela "Hoje": três propostas visuais</h1>
+  <p>O conteúdo e a disposição são iguais nas três; mudam só a cor e a tipografia. Escolha a que parece mais sua.</p>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<template id="tela">
+  <div class="phone">
+    <div class="status"><span>10:40</span><span>5G 82%</span></div>
+    <div class="app-head">
+      <div class="dia">sexta-feira, 13 de novembro</div>
+      <h2>Hoje</h2>
+      <div class="resumo">5 atividades · 1 concluída</div>
+    </div>
+    <div class="lista">
+      <div class="grupo">A seguir</div>
+      <div class="proxima">
+        <div class="hora">11:30 – 12:00 · em 50 min</div>
+        <div class="titulo">Revisar proposta comercial</div>
+        <div class="meta"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Lembrete às 11:15</div>
+      </div>
+
+      <div class="grupo">Mais tarde</div>
+      <div class="item"><span class="check"></span><div class="corpo"><div class="titulo">Almoço com cliente — Grupo Atlas</div><div class="meta">13:00 – 14:00</div></div></div>
+      <div class="item"><span class="check"></span><div class="corpo"><div class="titulo">Call de alinhamento com o time de SP</div><div class="meta">14:30 · <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>14:20</div></div></div>
+      <div class="item"><span class="check"></span><div class="corpo"><div class="titulo">Buscar roupa na lavanderia</div><div class="meta">18:30 <span class="tag">aguardando sync</span></div></div></div>
+
+      <div class="grupo">Concluídas</div>
+      <div class="item feita"><span class="check"></span><div class="corpo"><div class="titulo">Reunião de diretoria</div><div class="meta">09:00 – 10:00</div></div></div>
+    </div>
+    <div class="rodape">
+      <div class="sync"><i></i>Sincronizado há 2 min</div>
+      <button class="nova" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>Nova atividade</button>
+    </div>
+    <div class="home-bar"></div>
+  </div>
+</template>
+
+<script>
+  const variantes = [
+    ["v-a", "A · Ardósia", "Branco frio, texto em ardósia, destaque verde-azulado. Instrument Sans."],
+    ["v-b", "B · Linho", "Off-white quente, azul-marinho, títulos em serifa. Instrument Serif + Sans."],
+    ["v-c", "C · Pedra", "Cinza-pedra quente, destaque verde-sálvia. Albert Sans."],
+  ];
+  const tpl = document.getElementById("tela");
+  for (const [cls, nome, desc] of variantes) {
+    const fig = document.createElement("figure");
+    fig.className = cls;
+    fig.append(tpl.content.cloneNode(true));
+    fig.insertAdjacentHTML("beforeend", `<figcaption><b>${nome}</b>${desc}</figcaption>`);
+    document.getElementById("grid").append(fig);
+  }
+</script>

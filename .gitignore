@@ -1,0 +1,7 @@
+node_modules/
+dist/
+data/
+.env
+.venv/
+.claude/settings.local.json
+.claude/worktrees/

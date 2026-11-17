@@ -1,0 +1,16 @@
+.botao-novo-grupo {
+  position: absolute;
+  left: max(var(--margem-lateral), env(safe-area-inset-left));
+  bottom: 16px;
+  width: var(--alvo-toque);
+  height: 60px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  transition: transform var(--transicao-toque);
+}
+
+.botao-novo-grupo:active { transform: scale(.94); }

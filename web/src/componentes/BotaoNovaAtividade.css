@@ -1,0 +1,17 @@
+.botao-nova-atividade {
+  position: absolute;
+  right: max(var(--margem-lateral), env(safe-area-inset-right));
+  bottom: 16px;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 0 6px 20px color-mix(in srgb, #000 22%, transparent);
+  transition: transform var(--transicao-toque);
+}
+
+.botao-nova-atividade:active { transform: scale(.94); }

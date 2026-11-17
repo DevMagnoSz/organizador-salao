@@ -1,0 +1,62 @@
+.lista-gastos {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) var(--margem-lateral) 0;
+}
+
+.lista-gastos__barra { flex: none; display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
+
+.lista-gastos__voltar {
+  min-height: var(--alvo-toque);
+  min-width: var(--alvo-toque);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: var(--texto);
+  font-weight: 500;
+}
+
+.lista-gastos__corpo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: var(--espaco-botao-flutuante);
+}
+
+.lista-gastos__titulo { font: var(--texto-titulo-tela); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.lista-gastos__subtitulo { padding: 4px 0 8px; font: var(--texto-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.lista-gastos__rotulo {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 4px 8px;
+  font: var(--texto-rotulo);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lista-gastos__valor { font-variant-numeric: tabular-nums; }
+
+.lista-gastos__vazio { margin-top: 40px; text-align: center; color: var(--muted); text-wrap: balance; }
+
+.lista-gastos__cartao {
+  list-style: none;
+  padding: 0;
+  background: var(--surface);
+  border-radius: var(--raio-cartao);
+  overflow: hidden;
+}
+.lista-gastos__cartao li + li { border-top: 1px solid var(--line); }
+
+.lista-gastos__subtotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--alvo-toque);
+  padding: 8px 16px;
+}
+.lista-gastos__subtotal .lista-gastos__valor { font-weight: 600; }

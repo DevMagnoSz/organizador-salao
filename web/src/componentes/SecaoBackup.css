@@ -1,0 +1,78 @@
+/* Usa .cartao, .linha-opcao, .rotulo e .ajuda de TelaAjustes.css. */
+.secao-backup__estado {
+  padding: 0 4px;
+  font: var(--texto-meta);
+  color: var(--muted);
+}
+
+.secao-backup__estado--alerta,
+.secao-backup__perigo,
+.secao-backup__erro {
+  color: var(--danger);
+}
+
+.secao-backup__erro {
+  padding: 0 4px;
+  font: var(--texto-meta);
+}
+
+.secao-backup__form {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+}
+
+.secao-backup__form .ajuda {
+  padding: 0;
+}
+
+.secao-backup__form label {
+  font: var(--texto-rotulo);
+  color: var(--muted);
+}
+
+.secao-backup__form input {
+  min-height: var(--alvo-toque);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--raio-controle);
+  background: var(--bg);
+}
+
+.secao-backup__form input[type="file"] {
+  padding: 10px 14px;
+}
+
+.secao-backup__acoes {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.secao-backup__acoes button {
+  flex: 1;
+  min-height: var(--alvo-toque);
+  border: 0;
+  border-radius: var(--raio-controle);
+  font-weight: 600;
+  transition: transform var(--transicao-toque);
+}
+
+.secao-backup__acoes button:active {
+  transform: scale(.98);
+}
+
+.secao-backup__secundario {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.secao-backup__principal {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.secao-backup__principal--perigo {
+  background: var(--danger);
+  color: var(--accent-ink);
+}

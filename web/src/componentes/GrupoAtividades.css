@@ -1,0 +1,17 @@
+.grupo-atividades {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.grupo-atividades__rotulo {
+  font: var(--texto-rotulo);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+
+.grupo-atividades__lista {
+  list-style: none;
+  padding: 0;
+}

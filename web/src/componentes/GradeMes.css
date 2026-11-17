@@ -1,0 +1,82 @@
+.grade-mes__semana,
+.grade-mes__dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+
+.grade-mes__semana {
+  padding-bottom: 6px;
+  font: 600 12px/1.4 var(--fonte);
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+
+.grade-mes__dia {
+  min-width: 0;
+  min-height: 76px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  padding: 4px 1px 0;
+  border: 0;
+  background: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.grade-mes__numero {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font: var(--texto);
+}
+
+.grade-mes__dia--passado .grade-mes__numero { color: var(--muted); }
+.grade-mes__dia--passado .grade-mes__etiquetas { opacity: .6; }
+
+.grade-mes__dia--hoje .grade-mes__numero {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  font-weight: 600;
+}
+
+.grade-mes__dia[aria-pressed="true"] .grade-mes__numero {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.grade-mes__etiquetas {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.grade-mes__etiqueta {
+  min-width: 0;
+  height: 16px;
+  padding: 0 2px 0 5px;
+  border-radius: 4px;
+  background:
+    linear-gradient(var(--cor), var(--cor)) left / 3px 100% no-repeat,
+    color-mix(in srgb, var(--cor) 22%, var(--bg));
+  color: var(--ink);
+  font: 600 10px/16px var(--fonte);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grade-mes__mais {
+  height: 16px;
+  font: 600 10px/16px var(--fonte);
+  color: var(--muted);
+  text-align: left;
+  padding-left: 5px;
+}
