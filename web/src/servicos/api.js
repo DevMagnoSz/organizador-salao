@@ -1,6 +1,6 @@
 // Único ponto do front que lê e grava os dados — agora no próprio aparelho (IndexedDB), sem servidor.
 // Mantém as mesmas funções da antiga API HTTP; os hooks não precisam saber onde os dados ficam.
-import { listar, ler, gravar, transacao, comoPromessa } from './bancoLocal.js';
+import { listar, ler, gravar, transacao, comoPromessa, exportarTudo } from './bancoLocal.js';
 import {
   validarId, validarAtividade, validarSenha, validarGrupoSenhas, validarCategoriaGasto, validarGasto,
 } from '../dominio/validacao.js';
@@ -77,6 +77,25 @@ export async function salvarGasto(gasto) {
 
 export const excluirGasto = (id) => excluirLogicamente('gastos', id);
 
+// Vários de uma vez (parcelas, fixos lançados, desfazer): tudo grava ou nada grava.
+export async function salvarGastos(lista) {
+  const categorias = await listar('categorias_gastos');
+  const validados = lista.map((g) => validarGasto(g, categorias));
+  await transacao(['gastos'], 'readwrite', ({ gastos }) => { for (const g of validados) gastos.put(g); });
+  return validados;
+}
+
+// Excluir uma parcela exclui todas do mesmo parcelamento. Devolve as excluídas (para Desfazer).
+export async function excluirParcelas(parcelasId) {
+  validarId(parcelasId);
+  const agora = agoraIso();
+  return transacao(['gastos'], 'readwrite', async ({ gastos }) => {
+    const alvo = (await comoPromessa(gastos.getAll())).filter((g) => g.parcelas_id === parcelasId && !g.deleted_at);
+    for (const g of alvo) gastos.put({ ...g, deleted_at: agora, updated_at: agora });
+    return alvo;
+  });
+}
+
 export const listarCategoriasGastos = async () => (await listar('categorias_gastos')).sort(porNome('nome'));
 
 export async function salvarCategoriaGasto(categoria) {
@@ -94,4 +113,10 @@ export async function apagarCategoriaGasto(id) {
     }
     for (const c of apagadas) categorias_gastos.delete(c);
   });
+}
+
+// Ajustes: quantos registros ativos há em cada tabela.
+export async function contarRegistros() {
+  const tudo = await exportarTudo();
+  return Object.fromEntries(Object.entries(tudo).map(([tabela, lista]) => [tabela, ativos(lista).length]));
 }

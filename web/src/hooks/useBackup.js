@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { exportarTudo, substituirTudo, protegerArmazenamento } from '../servicos/bancoLocal.js';
 import { criptografarBackup, descriptografarBackup } from '../dominio/backup.js';
+import { compartilharArquivo } from '../servicos/compartilharArquivo.js';
 
 const CHAVE_ULTIMO = 'agenda.ultimoBackup'; // preferência do aparelho
+const TRINTA_DIAS_MS = 30 * 24 * 60 * 60 * 1000;
 
 function lerUltimo() {
   try { return localStorage.getItem(CHAVE_ULTIMO); } catch { return null; }
@@ -23,18 +25,7 @@ export function useBackup() {
   }
 
   async function salvarArquivo(arquivo) {
-    if (navigator.canShare?.({ files: [arquivo] })) {
-      try {
-        await navigator.share({ files: [arquivo] });
-      } catch (erro) {
-        if (erro.name === 'AbortError') return false; // fechou o Compartilhar sem salvar
-        throw erro;
-      }
-    } else {
-      const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(arquivo), download: arquivo.name });
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    }
+    if (!(await compartilharArquivo(arquivo))) return false; // fechou o Compartilhar sem salvar
     const agora = new Date().toISOString();
     try { localStorage.setItem(CHAVE_ULTIMO, agora); } catch { /* sem localStorage: só não lembra a data */ }
     setUltimoBackup(agora);
@@ -47,5 +38,7 @@ export function useBackup() {
     location.reload();
   }
 
-  return { ultimoBackup, protegido, gerarArquivo, salvarArquivo, restaurar };
+  const atrasado = !ultimoBackup || Date.now() - Date.parse(ultimoBackup) > TRINTA_DIAS_MS;
+
+  return { ultimoBackup, atrasado, protegido, gerarArquivo, salvarArquivo, restaurar };
 }

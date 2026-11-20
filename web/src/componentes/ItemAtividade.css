@@ -54,3 +54,18 @@
   color: var(--muted);
   cursor: pointer;
 }
+
+.item-atividade__repete {
+  margin-left: 6px;
+  vertical-align: -1px;
+  color: var(--muted);
+}
+
+.item-atividade__so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

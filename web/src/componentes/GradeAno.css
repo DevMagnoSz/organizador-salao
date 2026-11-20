@@ -1,0 +1,58 @@
+.grade-ano {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+  align-items: start;
+  margin-top: 0;
+}
+
+.grade-ano__mes {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  transition: transform var(--transicao-toque);
+}
+.grade-ano__mes:active { transform: scale(.98); }
+
+.grade-ano__nome { font: 600 17px/1.3 var(--fonte); }
+.grade-ano__nome--atual { color: var(--accent); }
+
+.grade-ano__dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: 2px;
+  text-align: center;
+  font: 500 11px/18px var(--fonte);
+  font-variant-numeric: tabular-nums;
+}
+
+.grade-ano__dia { position: relative; }
+
+.grade-ano__dia--com::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.grade-ano__dia--hoje {
+  justify-self: center;
+  width: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.grade-ano__dia--hoje.grade-ano__dia--com::after { background: var(--ink); }

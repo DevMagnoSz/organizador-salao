@@ -12,7 +12,7 @@ export function LinhaGasto({ gasto, categorias, raizAberta = null, aoAbrir }) {
       <button type="button" className="linha-gasto" onClick={() => aoAbrir(gasto)}>
         <span className="linha-gasto__textos">
           <span className="linha-gasto__titulo">{gasto.descricao || categoria}</span>
-          <span className="linha-gasto__secundario">{[origem, forma].filter(Boolean).join(' · ')}</span>
+          <span className="linha-gasto__secundario">{[origem, forma, gasto.parcelas ? `${gasto.parcela}/${gasto.parcelas}` : '', gasto.fixo_id ? 'Fixo' : ''].filter(Boolean).join(' · ')}</span>
         </span>
         <span className="linha-gasto__valor">{formatarValor(gasto.valor_centavos)}</span>
       </button>

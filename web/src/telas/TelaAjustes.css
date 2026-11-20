@@ -55,6 +55,25 @@
   transform: scale(.98);
 }
 
+.tela-ajustes .linha-medida {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 16px;
+  font: var(--texto);
+  color: var(--ink);
+}
+
+.tela-ajustes .linha-medida + .linha-medida {
+  border-top: 1px solid var(--line);
+}
+
+.tela-ajustes .linha-medida__numero {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
 .tela-ajustes .ajuda {
   padding: 0 4px;
   font: var(--texto-meta);

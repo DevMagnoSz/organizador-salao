@@ -5,7 +5,7 @@
   padding: env(safe-area-inset-top) var(--margem-lateral) 0;
 }
 
-.tela-hoje__cabecalho { padding: 8px 0 16px; }
+.tela-hoje__cabecalho { position: relative; padding: 8px 0 16px; }
 .tela-hoje__saudacao { margin-bottom: 2px; font: 600 16px/1.4 var(--fonte); color: var(--ink); }
 .tela-hoje__data { font: var(--texto-meta); color: var(--muted); }
 .tela-hoje__titulo { font: var(--texto-titulo-tela); letter-spacing: -.02em; }
@@ -23,4 +23,37 @@
   text-align: center;
   color: var(--muted);
   text-wrap: balance;
+}
+
+.tela-hoje__lupa {
+  position: absolute;
+  top: 0;
+  right: -10px;
+  width: var(--alvo-toque);
+  height: var(--alvo-toque);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.tela-hoje__aviso-backup {
+  width: 100%;
+  min-height: var(--alvo-toque);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--raio-cartao);
+  background: var(--surface);
+  color: var(--danger);
+  font: var(--texto-meta);
+  text-align: left;
+  cursor: pointer;
 }

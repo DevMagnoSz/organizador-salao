@@ -1,0 +1,97 @@
+.tela-busca {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) var(--margem-lateral) 0;
+}
+
+.tela-busca__barra {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 16px;
+}
+
+.tela-busca__barra input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: var(--surface);
+  font: var(--texto);
+  color: var(--ink);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.tela-busca__cancelar {
+  flex: none;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: var(--texto);
+  color: var(--accent);
+  transition: transform var(--transicao-toque);
+}
+.tela-busca__cancelar:active { transform: scale(.98); }
+
+.tela-busca__corpo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 24px);
+}
+
+.tela-busca__corpo section + section { margin-top: 24px; }
+
+.tela-busca__rotulo {
+  margin-bottom: 8px;
+  font: var(--texto-rotulo);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+
+.tela-busca__cartao {
+  background: var(--surface);
+  border-radius: var(--raio-cartao);
+  overflow: hidden;
+}
+
+.tela-busca__atividade {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--ink);
+  transition: transform var(--transicao-toque);
+}
+.tela-busca__atividade + .tela-busca__atividade { border-top: 1px solid var(--line); }
+.tela-busca__atividade:active { transform: scale(.98); }
+
+.tela-busca__titulo,
+.tela-busca__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tela-busca__titulo { font: var(--texto); }
+.tela-busca__meta { font: var(--texto-meta); color: var(--muted); }
+
+.tela-busca__gastos { list-style: none; margin: 0; padding: 0; }
+.tela-busca__gastos li + li { border-top: 1px solid var(--line); }
+
+.tela-busca__aviso {
+  margin-top: 40px;
+  text-align: center;
+  color: var(--muted);
+  text-wrap: balance;
+}

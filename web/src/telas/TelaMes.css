@@ -55,3 +55,9 @@
 .tela-mes__dia .grupo-atividades { margin-top: 0; }
 
 .tela-mes__vazio { padding: 16px 0; color: var(--muted); }
+
+.tela-mes__lista { margin-top: 8px; }
+
+.tela-mes__livre { margin-top: -4px; padding: 0 0 4px; font: var(--texto-meta); color: var(--muted); }
+
+.tela-mes .segmentos { margin-bottom: 16px; }

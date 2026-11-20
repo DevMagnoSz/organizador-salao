@@ -72,6 +72,27 @@ test('sem data: atividades sem início, por título', () => {
   assert.deepEqual(ids(g.semData), ['Abacate', 'Zebra']);
 });
 
+test('dia inteiro: hoje vai para diaInteiro (por título), futuro para próximos dias, passado fica de fora', () => {
+  const g = agruparAtividades([
+    ativ('B', { inicio: em(13, 0, 0), dia_inteiro: true }),
+    ativ('A', { inicio: em(13, 0, 0), dia_inteiro: true }),
+    ativ('amanha', { inicio: em(14, 0, 0), dia_inteiro: true }),
+    ativ('ontem', { inicio: em(12, 0, 0), dia_inteiro: true }),
+    ativ('normal', { inicio: em(13, 15, 0) }),
+  ], agora);
+  assert.deepEqual(ids(g.diaInteiro), ['A', 'B']);
+  assert.deepEqual(ids(g.proximosDias), ['amanha']);
+  assert.deepEqual(g.maisCedo, []);
+  assert.equal(g.aSeguir.id, 'normal');
+  assert.deepEqual(g.maisTarde, []);
+});
+
+test('dia inteiro de hoje nunca vira a seguir', () => {
+  const g = agruparAtividades([ativ('d', { inicio: em(13, 0, 0), dia_inteiro: true })], agora);
+  assert.equal(g.aSeguir, null);
+  assert.deepEqual(ids(g.diaInteiro), ['d']);
+});
+
 test('o campo concluida é ignorado', () => {
   const g = agruparAtividades([ativ('a', { inicio: em(13, 15, 0), concluida: true })], agora);
   assert.equal(g.aSeguir.id, 'a');

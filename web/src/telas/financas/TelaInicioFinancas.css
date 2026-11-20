@@ -88,3 +88,34 @@
   color: var(--bg);
   font-weight: 600;
 }
+
+.inicio-financas__variacao { margin-top: 4px; font: var(--texto-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.inicio-financas__fixos {
+  width: 100%;
+  min-height: var(--alvo-toque);
+  margin-bottom: 20px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  transition: transform var(--transicao-toque);
+}
+.inicio-financas__fixos:active { transform: scale(.98); }
+.inicio-financas__fixos:disabled { opacity: .6; }
+
+.inicio-financas__alerta { margin: -12px 0 16px; color: var(--danger); font: var(--texto-meta); }
+
+.inicio-financas__orcamento { font: var(--texto-meta); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.inicio-financas__barra { display: block; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.inicio-financas__barra-preench { display: block; height: 100%; background: var(--accent); }
+.inicio-financas__barra-preench--passou { background: var(--danger); }
+
+.inicio-financas__fatura { margin-top: 28px; }
+.inicio-financas__fatura-titulo { margin: 0; }
+.inicio-financas__fatura-cartao { display: grid; gap: 8px; margin-top: 8px; padding: 14px; border-radius: var(--raio-cartao); background: var(--surface); }
+.inicio-financas__meta { font: var(--texto-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+.inicio-financas__fechamento { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--alvo-toque); }
+.inicio-financas__fechamento select { min-height: var(--alvo-toque); padding: 0 8px; border: 0; border-radius: var(--raio-controle); background: var(--bg); }

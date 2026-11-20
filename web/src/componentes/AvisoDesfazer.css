@@ -1,0 +1,30 @@
+.aviso-desfazer {
+  position: fixed;
+  left: var(--margem-lateral);
+  right: var(--margem-lateral);
+  bottom: calc(var(--altura-abas) + env(safe-area-inset-bottom) + 88px); /* acima do botão + (16px + 60px + folga) */
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 4px 4px 16px;
+  border-radius: var(--raio-cartao);
+  background: var(--ink);
+  color: var(--surface);
+  font: var(--texto-meta);
+}
+
+.aviso-desfazer button {
+  min-height: var(--alvo-toque);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: none;
+  color: var(--accent);
+  font: var(--texto-meta);
+  font-weight: 600;
+  transition: transform var(--transicao-toque);
+}
+
+.aviso-desfazer button:active { transform: scale(.98); }

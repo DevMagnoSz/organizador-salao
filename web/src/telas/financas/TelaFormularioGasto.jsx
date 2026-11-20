@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FORMAS_PAGAMENTO, hojeLocal, paraCentavos, raizes, subcategoriasDe, textoDeCentavos } from '../../dominio/financas.js';
+import { FORMAS_PAGAMENTO, formatarValor, hojeLocal, paraCentavos, raizes, subcategoriasDe, textoDeCentavos } from '../../dominio/financas.js';
 import '../senhas/TelaFormularioSenha.css';
 import { Segmentos } from '../../componentes/financas/Segmentos.jsx';
 import './TelaFormularioGasto.css';
@@ -13,16 +13,24 @@ function Campo({ id, rotulo, children }) {
   );
 }
 
+const OPCOES_PARCELAS = Array.from({ length: 23 }, (_, i) => i + 2);
+
 // gasto = null cria um novo (já na categoria `categoriaInicial`); senão edita.
-// aoSalvar e aoExcluir podem lançar Error com .message.
-export function TelaFormularioGasto({ gasto, categoriaInicial = null, categorias, agora, aoSalvar, aoExcluir, aoCancelar }) {
+// `modelo` (Duplicar) preenche como novo, com a data de hoje.
+// aoSalvar, aoSalvarParcelado e aoExcluir podem lançar Error com .message.
+export function TelaFormularioGasto({
+  gasto, modelo = null, categoriaInicial = null, categorias, agora, aoSalvar, aoSalvarParcelado, aoDuplicar, aoExcluir, aoCancelar,
+}) {
   const edicao = gasto !== null;
-  const [valor, setValor] = useState(edicao ? textoDeCentavos(gasto.valor_centavos) : '');
-  const [descricao, setDescricao] = useState(gasto?.descricao ?? '');
+  const origem = gasto ?? modelo;
+  const [valor, setValor] = useState(origem ? textoDeCentavos(origem.valor_centavos) : '');
+  const [descricao, setDescricao] = useState(origem?.descricao ?? '');
   const [data, setData] = useState(gasto?.data ?? hojeLocal(agora));
-  const [forma, setForma] = useState(gasto?.forma_pagamento ?? 'credito');
-  const [categoriaId, setCategoriaId] = useState(gasto?.categoria_id ?? categoriaInicial ?? '');
-  const [notas, setNotas] = useState(gasto?.notas ?? '');
+  const [forma, setForma] = useState(origem?.forma_pagamento ?? 'credito');
+  const [categoriaId, setCategoriaId] = useState(origem?.categoria_id ?? categoriaInicial ?? '');
+  const [notas, setNotas] = useState(origem?.notas ?? '');
+  const [fixo, setFixo] = useState(Boolean(gasto?.fixo_id));
+  const [parcelas, setParcelas] = useState(1);
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
@@ -33,6 +41,17 @@ export function TelaFormularioGasto({ gasto, categoriaInicial = null, categorias
     return () => clearTimeout(temporizador);
   }, [confirmando]);
 
+  const emParcela = Boolean(gasto?.parcelas);
+  const podeParcelar = !edicao && forma === 'credito';
+  const parcelado = podeParcelar && parcelas > 1;
+  const totalCentavos = paraCentavos(valor);
+  let textoParcelas = '';
+  if (parcelado && totalCentavos) {
+    const base = Math.floor(totalCentavos / parcelas);
+    const sobra = totalCentavos - base * parcelas;
+    textoParcelas = `${parcelas}× de ${formatarValor(base)}${sobra ? `, 1ª de ${formatarValor(base + sobra)}` : ''}`;
+  }
+
   async function enviar(evento) {
     evento.preventDefault();
     const centavos = paraCentavos(valor);
@@ -41,7 +60,7 @@ export function TelaFormularioGasto({ gasto, categoriaInicial = null, categorias
     setErro('');
     setEnviando(true);
     try {
-      await aoSalvar({
+      const montado = {
         id: gasto?.id ?? crypto.randomUUID(),
         descricao: descricao.trim(),
         valor_centavos: centavos,
@@ -49,7 +68,18 @@ export function TelaFormularioGasto({ gasto, categoriaInicial = null, categorias
         forma_pagamento: forma,
         categoria_id: categoriaId || null,
         notas,
-      });
+        fixo_id: parcelado ? null : fixo ? (gasto?.fixo_id ?? crypto.randomUUID()) : null,
+      };
+      if (parcelado) {
+        await aoSalvarParcelado(montado, parcelas);
+      } else {
+        await aoSalvar({
+          ...montado,
+          parcelas_id: gasto?.parcelas_id ?? null,
+          parcela: gasto?.parcela ?? null,
+          parcelas: gasto?.parcelas ?? null,
+        });
+      }
     } catch (falha) {
       setErro(falha.message);
       setEnviando(false);
@@ -88,6 +118,7 @@ export function TelaFormularioGasto({ gasto, categoriaInicial = null, categorias
             <input id="campo-valor" name="valor" type="text" inputMode="decimal" autoComplete="off"
               autoFocus={!edicao} placeholder="0,00" value={valor} onChange={(e) => setValor(e.target.value)} />
           </div>
+          {emParcela && <span className="formulario-gasto__ajuda">Parcela {gasto.parcela} de {gasto.parcelas}</span>}
         </Campo>
 
         <Campo id="campo-descricao" rotulo="Descrição (opcional)">
@@ -103,6 +134,16 @@ export function TelaFormularioGasto({ gasto, categoriaInicial = null, categorias
           <span id="rotulo-forma" className="formulario-gasto__rotulo">Forma de pagamento</span>
           <Segmentos rotulo="Forma de pagamento" opcoes={FORMAS_PAGAMENTO} valor={forma} aoMudar={setForma} />
         </div>
+
+        {podeParcelar && (
+          <Campo id="campo-parcelas" rotulo="Parcelas">
+            <select id="campo-parcelas" name="parcelas" value={parcelas} onChange={(e) => setParcelas(Number(e.target.value))}>
+              <option value={1}>À vista</option>
+              {OPCOES_PARCELAS.map((n) => <option key={n} value={n}>{n}×</option>)}
+            </select>
+            {textoParcelas && <span className="formulario-gasto__ajuda">{textoParcelas}</span>}
+          </Campo>
+        )}
 
         <Campo id="campo-categoria" rotulo="Categoria">
           <select id="campo-categoria" name="categoria_id" value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}>
@@ -121,10 +162,23 @@ export function TelaFormularioGasto({ gasto, categoriaInicial = null, categorias
             value={notas} onChange={(e) => setNotas(e.target.value)} />
         </Campo>
 
+        <div className="formulario-gasto__fixo">
+          <label className="formulario-gasto__fixo-rotulo">
+            <input type="checkbox" checked={fixo && !parcelado} disabled={parcelado} onChange={(e) => setFixo(e.target.checked)} />
+            Repetir todo mês
+          </label>
+          <span className="formulario-gasto__ajuda">No mês seguinte, aparece para lançar com um toque.</span>
+        </div>
+
         {edicao && (
-          <button type="button" className="formulario-gasto__excluir" disabled={enviando} onClick={excluir}>
-            {confirmando ? 'Toque de novo para excluir' : 'Excluir gasto'}
-          </button>
+          <>
+            <button type="button" className="formulario-gasto__duplicar" disabled={enviando} onClick={() => aoDuplicar(gasto)}>
+              Duplicar gasto
+            </button>
+            <button type="button" className="formulario-gasto__excluir" disabled={enviando} onClick={excluir}>
+              {confirmando ? (emParcela ? `Toque de novo para excluir as ${gasto.parcelas} parcelas` : 'Toque de novo para excluir') : 'Excluir gasto'}
+            </button>
+          </>
         )}
       </div>
     </form>

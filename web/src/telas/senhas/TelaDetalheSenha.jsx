@@ -29,6 +29,8 @@ export function TelaDetalheSenha({
 
   const apagada = Boolean(credencial.deleted_at);
   const wifi = credencial.tipo === 'wifi';
+  const conta = credencial.tipo === 'conta';
+  const nota = credencial.tipo === 'nota';
 
   useEffect(() => {
     if (!confirmando) return;
@@ -90,10 +92,10 @@ export function TelaDetalheSenha({
 
         <ul className="detalhe-senha__cartao">
           {wifi && <Linha rotulo="Rede">{valorCopiavel(credencial.titulo, 'Rede copiada')}</Linha>}
-          {!wifi && credencial.usuario && (
+          {conta && credencial.usuario && (
             <Linha rotulo="Usuário">{valorCopiavel(credencial.usuario, 'Usuário copiado')}</Linha>
           )}
-          {credencial.senha && (
+          {!nota && credencial.senha && (
             <Linha rotulo="Senha">
               <div className="detalhe-senha__senha">
                 <button type="button" className="detalhe-senha__valor"
@@ -113,13 +115,13 @@ export function TelaDetalheSenha({
               </div>
             </Linha>
           )}
-          {!wifi && credencial.segredo_2fa && (
+          {conta && credencial.segredo_2fa && (
             <Linha rotulo="Código de verificação">
               <CodigoVerificacao segredo={credencial.segredo_2fa}
                 aoCopiar={(codigo) => aoCopiar(codigo, 'Código copiado')} />
             </Linha>
           )}
-          {!wifi && credencial.site && (
+          {conta && credencial.site && (
             <Linha rotulo="Site">
               <a className="detalhe-senha__valor detalhe-senha__link" href={enderecoDoSite(credencial.site)}
                 target="_blank" rel="noopener noreferrer">{credencial.site}</a>
@@ -127,7 +129,14 @@ export function TelaDetalheSenha({
           )}
           {nomeGrupo && <Linha rotulo="Grupo"><span className="detalhe-senha__valor">{nomeGrupo}</span></Linha>}
           {credencial.notas && (
-            <Linha rotulo="Notas"><p className="detalhe-senha__notas">{credencial.notas}</p></Linha>
+            <Linha rotulo="Notas">
+              {nota ? (
+                <button type="button" className="detalhe-senha__valor detalhe-senha__notas"
+                  onClick={() => aoCopiar(credencial.notas, 'Notas copiadas')}>{credencial.notas}</button>
+              ) : (
+                <p className="detalhe-senha__notas">{credencial.notas}</p>
+              )}
+            </Linha>
           )}
         </ul>
 

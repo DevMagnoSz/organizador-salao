@@ -65,3 +65,20 @@
 .relatorio__quantidade { margin-top: -8px; margin-bottom: 8px; font: var(--texto-meta); color: var(--muted); }
 
 .relatorio__vazio { margin-top: 32px; text-align: center; color: var(--muted); }
+
+.relatorio__exportar {
+  width: 100%;
+  min-height: var(--alvo-toque);
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: var(--surface);
+  color: var(--accent);
+  font: var(--texto);
+  font-weight: 600;
+}
+.relatorio__exportar:disabled { opacity: .4; }
+.relatorio__exportar:active { transform: scale(.98); }
+
+.relatorio__erro { color: var(--danger); font: var(--texto-meta); }

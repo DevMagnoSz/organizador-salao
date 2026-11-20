@@ -6,12 +6,20 @@ import { useBackup } from './hooks/useBackup.js';
 import { useAtualizacao } from './hooks/useAtualizacao.js';
 import { useFinancas } from './hooks/useFinancas.js';
 import { useBloqueioSenhas } from './hooks/useBloqueioSenhas.js';
+import { useArmazenamento } from './hooks/useArmazenamento.js';
+import { AvisoDesfazer } from './componentes/AvisoDesfazer.jsx';
+import { pularOcorrencia } from './dominio/recorrencia.js';
+import { gerarIcs } from './dominio/ics.js';
+import { parcelar } from './dominio/parcelas.js';
+import { compartilharArquivo } from './servicos/compartilharArquivo.js';
+import { TelaBusca } from './telas/TelaBusca.jsx';
+import { TelaFormularioGasto } from './telas/financas/TelaFormularioGasto.jsx';
 import { BarraAbas } from './componentes/BarraAbas.jsx';
 import { BotaoNovaAtividade } from './componentes/BotaoNovaAtividade.jsx';
 import { MenuAcoesAtividade } from './componentes/MenuAcoesAtividade.jsx';
 import { Recepcao } from './componentes/Recepcao.jsx';
 import { AvisoAtualizacao } from './componentes/AvisoAtualizacao.jsx';
-import { podeMoverParaAmanha, moverParaAmanha, duplicar } from './dominio/acoesAtividade.js';
+import { podeMoverParaAmanha, moverParaAmanha, moverParaDia, duplicar } from './dominio/acoesAtividade.js';
 import { TelaErro } from './telas/TelaErro.jsx';
 import { TelaHoje } from './telas/TelaHoje.jsx';
 import { TelaMes } from './telas/TelaMes.jsx';
@@ -33,7 +41,11 @@ export default function App() {
   const [formulario, setFormulario] = useState(null); // null = fechado; { atividade, dataInicial, modelo }
   const [recepcao, setRecepcao] = useState(true); // cumprimento uma vez a cada abertura do app
   const [menu, setMenu] = useState(null); // atividade com o menu "…" aberto
-  const financas = useFinancas(aba === 'financas' && estado.situacao === 'pronto');
+  const [busca, setBusca] = useState(false);
+  const [gastoAberto, setGastoAberto] = useState(null); // formulário de gasto aberto pela Busca: { gasto, modelo }
+  const [desfazer, setDesfazer] = useState(null); // { mensagem, acao } da última exclusão
+  const financas = useFinancas((aba === 'financas' || busca) && estado.situacao === 'pronto');
+  const armazenamento = useArmazenamento(aba === 'ajustes');
   const bloqueio = useBloqueioSenhas();
   const senhas = useSenhas(aba === 'senhas' && bloqueio.desbloqueado && estado.situacao === 'pronto');
 
@@ -42,21 +54,74 @@ export default function App() {
     return <TelaErro mensagem={estado.mensagemErro} aoTentarDeNovo={estado.recarregar} />;
   }
 
+  // Ocorrências de uma série têm o id dela: editar, pular e exportar valem para o registro original.
+  const serieDe = (a) => estado.atividades.find((x) => x.id === a.id) ?? a;
+  const excluirAtividade = async (id) => {
+    const original = estado.atividades.find((x) => x.id === id);
+    await estado.excluir(id);
+    if (original) setDesfazer({ mensagem: 'Atividade excluída', acao: () => estado.salvar({ ...original, deleted_at: null }) });
+  };
+  const excluirGasto = async (gasto) => {
+    const excluidos = gasto.parcelas_id ? await financas.excluirParcelas(gasto.parcelas_id) : (await financas.excluir(gasto.id), [gasto]);
+    setDesfazer({
+      mensagem: excluidos.length > 1 ? `${excluidos.length} parcelas excluídas` : 'Gasto excluído',
+      acao: () => financas.restaurar(excluidos),
+    });
+  };
+  const avisoDesfazer = desfazer && (
+    <AvisoDesfazer mensagem={desfazer.mensagem} aoDesfazer={desfazer.acao} aoFechar={() => setDesfazer(null)} />
+  );
+
   if (formulario) {
     return (
       <TelaFormularioAtividade
+        atividades={estado.atividades}
         atividade={formulario.atividade}
         dataInicial={formulario.dataInicial}
         modelo={formulario.modelo}
         agora={agora}
         aoSalvar={async (atividade) => { await estado.salvar(atividade); setFormulario(null); }}
-        aoExcluir={async (id) => { await estado.excluir(id); setFormulario(null); }}
+        aoExcluir={async (id) => { await excluirAtividade(id); setFormulario(null); }}
         aoCancelar={() => setFormulario(null)}
       />
     );
   }
 
-  const editar = (atividade) => setFormulario({ atividade });
+  if (gastoAberto) {
+    const fechar = () => setGastoAberto(null);
+    return (
+      <TelaFormularioGasto
+        key={gastoAberto.gasto?.id ?? 'novo'}
+        gasto={gastoAberto.gasto}
+        modelo={gastoAberto.modelo}
+        categorias={financas.categorias}
+        agora={agora}
+        aoSalvar={async (gasto) => { await financas.salvar(gasto); fechar(); }}
+        aoSalvarParcelado={async (gasto, n) => { await financas.salvarVarios(parcelar(gasto, n)); fechar(); }}
+        aoDuplicar={(gasto) => setGastoAberto({ gasto: null, modelo: gasto })}
+        aoExcluir={async () => { await excluirGasto(gastoAberto.gasto); fechar(); }}
+        aoCancelar={fechar}
+      />
+    );
+  }
+
+  if (busca) {
+    return (
+      <>
+        <TelaBusca
+          atividades={estado.atividades}
+          gastos={financas.gastos}
+          categorias={financas.categorias}
+          aoAbrirAtividade={(a) => setFormulario({ atividade: serieDe(a) })}
+          aoAbrirGasto={(gasto) => setGastoAberto({ gasto, modelo: null })}
+          aoVoltar={() => setBusca(false)}
+        />
+        {avisoDesfazer}
+      </>
+    );
+  }
+
+  const editar = (atividade) => setFormulario({ atividade: serieDe(atividade) });
   const fecharMenu = () => setMenu(null);
   const fecharRecepcao = () => setRecepcao(false);
   const criar = () => setFormulario({ atividade: null, dataInicial: aba === 'mes' ? diaSelecionado : agora });
@@ -72,6 +137,9 @@ export default function App() {
             agora={agora}
             aoEditar={editar}
             aoAbrirOpcoes={setMenu}
+            avisoBackup={backup.atrasado && estado.atividades.length > 0}
+            aoAbrirAjustes={() => setAba('ajustes')}
+            aoBuscar={() => setBusca(true)}
           />
         )}
         {aba === 'mes' && (
@@ -93,6 +161,11 @@ export default function App() {
             agora={agora}
             aoSalvar={financas.salvar}
             aoExcluir={financas.excluir}
+            aoSalvarVarios={financas.salvarVarios}
+            aoExcluirParcelas={financas.excluirParcelas}
+            aoRestaurar={financas.restaurar}
+            diaFechamento={financas.diaFechamento}
+            aoMudarFechamento={financas.mudarFechamento}
             aoSalvarCategoria={financas.salvarCategoria}
             aoApagarCategoria={financas.apagarCategoria}
             aoTentarDeNovo={financas.recarregar}
@@ -128,6 +201,7 @@ export default function App() {
           <TelaAjustes
             backup={backup}
             bloqueio={bloqueio}
+            armazenamento={armazenamento}
           />
         )}
         {(aba === 'hoje' || aba === 'mes') && (
@@ -138,6 +212,7 @@ export default function App() {
         )}
       </div>
       <BarraAbas abaAtual={aba} aoMudarAba={(nova) => { if (nova !== 'senhas') bloqueio.bloquear(); setAba(nova); }} />
+      {avisoDesfazer}
       {recepcao && <Recepcao agora={agora} aoTerminar={fecharRecepcao} />}
       {menu && (
         <MenuAcoesAtividade
@@ -146,8 +221,15 @@ export default function App() {
           aoFechar={fecharMenu}
           aoEditar={() => { fecharMenu(); editar(menu); }}
           aoMoverParaAmanha={() => { fecharMenu(); estado.atualizar(moverParaAmanha(menu, agora)); }}
+          aoMoverPara={(dia) => { fecharMenu(); estado.atualizar(moverParaDia(menu, dia)); }}
+          aoPular={() => { fecharMenu(); estado.atualizar(pularOcorrencia(serieDe(menu), menu.ocorrencia)); }}
+          aoAdicionarAoCalendario={async () => {
+            const serie = serieDe(menu);
+            const nome = serie.titulo.replace(/[^\p{L}\p{N} -]/gu, '').trim() || 'atividade';
+            if (await compartilharArquivo(new File([gerarIcs(serie, new Date())], `${nome}.ics`, { type: 'text/calendar' }))) fecharMenu();
+          }}
           aoDuplicar={() => { fecharMenu(); setFormulario({ atividade: null, modelo: duplicar(menu) }); }}
-          aoExcluir={async () => { await estado.excluir(menu.id); fecharMenu(); }}
+          aoExcluir={async () => { await excluirAtividade(menu.id); fecharMenu(); }}
         />
       )}
     </div>

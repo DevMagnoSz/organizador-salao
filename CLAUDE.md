@@ -36,19 +36,24 @@ CSS de cada tela ou componente fica ao lado dele (`TelaHoje.css`).
 
 ## Regras de negócio
 
-1. Atividade: `id` (UUID gerado no cliente), `titulo` (obrigatório), `descricao`, `inicio`, `fim`, `cor`, `updated_at`, `deleted_at`. Atividade não se conclui (decisão da usuária): sem marcar como feita, sem "Concluídas" nem "Atrasadas".
+1. Atividade: `id` (UUID gerado no cliente), `titulo` (obrigatório), `descricao`, `inicio`, `fim`, `cor`, `dia_inteiro`, `repeticao`, `excecoes`, `updated_at`, `deleted_at`. Atividade não se conclui (decisão da usuária): sem marcar como feita, sem "Concluídas" nem "Atrasadas".
    - `cor`: `padrao` (a cor de destaque da paleta) · `azul` · `petroleo` · `ambar` · `terracota` · `grafite`. Escolhida no formulário; colore a prévia do mês e a marca da atividade nas listas.
    - Recepção: ao abrir o app, cumprimento em tela cheia conforme o período (madrugada 0–5h, manhã 5–12h, tarde 12–18h, noite 18–24h), sempre com o nome "Ana" (fixo, a pedido; sem opção em Ajustes; de madrugada a linha de baixo é "Vai dormir, Ana!"); o mesmo cumprimento fica no topo da tela Hoje.
-   - Hoje: Mais cedo (já passou hoje, apagada) · A seguir · Mais tarde · Próximos dias · Sem data. Dias anteriores só aparecem no Mês.
+   - Hoje: Dia inteiro · Mais cedo (já passou hoje, apagada) · A seguir · Mais tarde · Próximos dias · Sem data. Dias anteriores só aparecem no Mês. Faixa "Faça um backup" no topo quando o último tem mais de 30 dias (ou nunca houve) e já existe algum dado; toca → Ajustes. Lupa no topo → Busca.
+   - Dia inteiro: `dia_inteiro: true`, `inicio` = meia-noite local, `fim` = nulo. Fora do aviso de conflito.
+   - Repetição: `repeticao` = `null` · `semanal` · `mensal` (exige início), sem data final. Ocorrências calculadas na leitura (`dominio/recorrencia.js`), nunca gravadas; mensal no dia 31 pula os meses curtos. `excecoes` = dias pulados (`AAAA-MM-DD`). Editar ou excluir vale para a série inteira.
+   - Conflito: o formulário avisa (sem impedir) quando o horário se sobrepõe a outra atividade ou ocorrência; sem fim conta 1 h.
+   - Busca: atividades (título, descrição) e gastos (descrição, notas, categoria), sem diferenciar maiúsculas nem acentos. Senhas ficam fora (têm busca própria, atrás do bloqueio).
+   - Desfazer: excluir atividade ou gasto mostra "… excluído · Desfazer" por 5 s.
 2. `fim` ≥ `inicio` quando ambos existem.
 3. Exclusão de atividade e gasto é lógica (`deleted_at`); senhas vão para Apagadas (regra 9).
-4. Os dados só existem neste iPhone. Ajustes mostra a data do último backup e alerta após 30 dias sem backup; pede ao iOS armazenamento persistente (`navigator.storage.persist()`).
+4. Os dados só existem neste iPhone. Ajustes mostra a data do último backup e alerta após 30 dias sem backup, mostra o uso de espaço (quantidade de registros por tipo e MB); pede ao iOS armazenamento persistente (`navigator.storage.persist()`).
 5. Backup: exportar pede frase-senha (mín. 8 caracteres, digitada duas vezes); restaurar substitui tudo, com confirmação de segundo toque.
    - Versão nova do app: o service worker baixa e espera; o topo mostra "Nova versão disponível." com Atualizar (`hooks/useAtualizacao.js`). Ao voltar para o app, confere de novo.
-6. Navegação por abas: Hoje · Mês · Finanças · Senhas · Ajustes. No Mês, cada dia da grade mostra a prévia das atividades (até 3 etiquetas com título e cor, depois "+N"), como o Calendário do iPhone. O botão + (flutuante) cria atividade já com data: na aba Hoje, hoje; na aba Mês, o dia selecionado (hoje → próxima hora cheia; outro dia → 09:00). O fim vem no mesmo dia (início + 1 h) e acompanha o início quando ele muda, mantendo a duração.
-7. Menu "…" de cada atividade (listas e cartão "A seguir"): Editar, Mover para amanhã (só as de hoje ou de dias anteriores; mantém horário e duração), Duplicar (abre o formulário preenchido, como nova), Excluir (confirmação com segundo toque).
+6. Navegação por abas: Hoje · Mês · Finanças · Senhas · Ajustes. A aba Mês alterna Semana (os 7 dias, domingo a sábado, com as atividades; vazio = "Livre"; setas andam uma semana) · Mês (grade) · Ano (12 meses em miniatura com ponto nos dias com atividade; tocar num mês abre a grade dele) · Lista (14 dias a partir do dia selecionado). Na grade, cada dia da grade mostra a prévia das atividades (até 3 etiquetas com título e cor, depois "+N"), como o Calendário do iPhone. O botão + (flutuante) cria atividade já com data: na aba Hoje, hoje; na aba Mês, o dia selecionado (hoje → próxima hora cheia; outro dia → 09:00). O fim vem no mesmo dia (início + 1 h) e acompanha o início quando ele muda, mantendo a duração.
+7. Menu "…" de cada atividade (listas e cartão "A seguir"): Editar, Mover para amanhã (só as de hoje ou de dias anteriores; mantém horário e duração), Mover para… (outra data; mantém horário e duração), Pular este dia (só em ocorrência de série), Adicionar ao Calendário (`.ics` com alerta 15 min antes, pelo Compartilhar — o lembrete fica com o iOS), Duplicar (abre o formulário preenchido, como nova), Excluir (confirmação com segundo toque). Mover não aparece em atividade que se repete.
 8. A data do último backup fica em `localStorage`.
-9. Senhas (aba Senhas, no padrão do app Senhas do iPhone). Credencial: `id`, `tipo` (`conta` | `wifi`), `titulo`, `usuario`, `senha`, `site`, `notas`, `segredo_2fa` (base32), `updated_at`, `deleted_at`.
+9. Senhas (aba Senhas, no padrão do app Senhas do iPhone). Credencial: `id`, `tipo` (`conta` | `wifi` | `nota`; nota segura só tem título e notas, fora de fraca/repetida), `titulo`, `usuario`, `senha`, `site`, `notas`, `segredo_2fa` (base32), `updated_at`, `deleted_at`.
     - O formulário (nova e editar) não tem campo de chave de verificação (decisão da usuária); editar preserva o `segredo_2fa` que já existir.
     - Tela inicial: cartões Todas (todas as ativas, contas e Wi-Fi) e Apagadas (30 dias, depois some; Recuperar ou Apagar agora), e um cartão por grupo criado. Nas listas, senha fraca ou repetida aparece em vermelho na linha e o código 2FA (6 dígitos, 30 s) aparece ao vivo quando a credencial já tem `segredo_2fa`.
     - Proteção: a aba Senhas abre com um código de 4 a 8 números (criado na primeira vez, digitado duas vezes) ou com Face ID (WebAuthn com o autenticador do iPhone; ativa/desativa em Ajustes). Bloqueia de novo ao trocar de aba ou sair do app (`hooks/useBloqueioSenhas.js`). O código não é guardado, só o resumo SHA-256 com sal, em `localStorage`. É uma porta de tela: as senhas continuam legíveis no IndexedDB do aparelho e criptografadas no arquivo de backup — nunca registrá-las em log.
@@ -62,9 +67,16 @@ CSS de cada tela ou componente fica ao lado dele (`TelaHoje.css`).
     - Categorias em dois níveis, criadas pela usuária: `categorias_gastos` com `id`, `nome`, `pai_id` (nulo = categoria; preenchido = subcategoria de uma categoria), `updated_at`. Nome único entre irmãs, sem diferenciar maiúsculas nem acentos. Subcategoria não tem filhas. O gasto aponta para categoria ou subcategoria pelo `categoria_id` (referência por id). Apagar categoria apaga as subcategorias; os gastos ficam "Sem categoria" (regras de integridade em `servicos/api.js`).
     - Tela inicial: seletor de mês (‹ Novembro de 2026 ›), total do mês, cartão "Todos" e um cartão por categoria com o total do mês; botão Relatório. Lista: agrupada por dia (mais recente primeiro) com total do dia; numa categoria com subcategorias, subtotais por subcategoria no topo.
     - Relatório: período Mês ou Ano (com ‹ ›), agrupar por Categoria · Subcategoria · Pagamento · Tempo (dias no mês, meses no ano), filtro de categoria. Gráfico em CSS puro (sem biblioteca): barras horizontais com valor e % para grupos, colunas para tempo.
+    - Gasto parcelado (só ao criar, no crédito, 2–24×): o valor digitado é o total, dividido em centavos (a 1ª leva a sobra); uma parcela por mês no mesmo dia (limitado ao fim do mês), com `parcelas_id`, `parcela`, `parcelas`. Excluir uma exclui todas.
+    - Gasto fixo ("Repetir todo mês"): `fixo_id`. No mês M (até o atual), os fixos de M−1 que faltam em M aparecem como "Lançar N gastos fixos"; lançar copia no mesmo dia com o mesmo `fixo_id`. Desmarcar no último para parar.
+    - Duplicar (no formulário de edição): abre um novo gasto igual, com data de hoje.
+    - Orçamento: `orcamento_centavos` opcional só em categoria principal; barra no cartão, `--danger` ao passar.
+    - Total do mês com a variação contra o mês anterior.
+    - Fatura do cartão: dia de fechamento (1–28) em `localStorage` (`financas.fechamentoCartao`, fora do backup); total do crédito do dia seguinte ao fechamento anterior até o fechamento.
+    - Relatório exporta CSV do período e filtro (`;`, valor `1234,56`, BOM UTF-8).
     - Valores sempre em `R$` (`Intl.NumberFormat('pt-BR')`), algarismos tabulares.
 
-Fora do escopo por enquanto: recorrência, categorias de atividades, multiusuário.
+Fora do escopo por enquanto: categorias de atividades, multiusuário, ações rápidas no ícone (o iOS não suporta). Plano da 2ª leva: `docs/plano-funcionalidades-2.md`.
 
 ## Persona
 

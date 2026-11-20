@@ -13,6 +13,7 @@ const VAZIO_GRUPO = 'Nenhuma senha neste grupo. Toque em + para adicionar ou esc
 
 function textoSecundario(credencial, categoria, problemas, agora) {
   if (categoria === 'apagadas') return `Apaga em ${diasParaApagar(credencial, agora)} dias`;
+  if (credencial.tipo === 'nota') return 'Nota';
   if (problemas.has(credencial.id)) return descreverProblemas(problemas.get(credencial.id));
   if (credencial.tipo === 'wifi') return 'Wi-Fi';
   return credencial.usuario || credencial.site;

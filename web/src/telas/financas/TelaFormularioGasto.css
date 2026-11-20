@@ -31,3 +31,29 @@
 }
 .formulario-gasto__excluir:active { transform: scale(.98); }
 .formulario-gasto__excluir:disabled { opacity: .6; }
+
+.formulario-gasto__ajuda { font: var(--texto-meta); color: var(--muted); }
+
+.formulario-gasto__fixo { display: grid; gap: 4px; }
+.formulario-gasto__fixo-rotulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--alvo-toque);
+  font: var(--texto);
+}
+.formulario-gasto__fixo-rotulo input { width: 24px; height: 24px; flex: none; accent-color: var(--accent); }
+
+.formulario-gasto__duplicar {
+  min-height: 48px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+  transition: transform var(--transicao-toque);
+}
+.formulario-gasto__duplicar:active { transform: scale(.98); }
+.formulario-gasto__duplicar:disabled { opacity: .6; }
+.formulario-gasto__duplicar + .formulario-gasto__excluir { margin-top: 0; }

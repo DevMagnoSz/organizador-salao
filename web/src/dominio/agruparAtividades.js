@@ -8,7 +8,7 @@ const porTitulo = (a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR');
 export function agruparAtividades(atividades, agora) {
   const inicioDeHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
   const referencia = (a) => new Date(a.fim ?? a.inicio);
-  const grupos = { maisCedo: [], aSeguir: null, maisTarde: [], proximosDias: [], semData: [] };
+  const grupos = { diaInteiro: [], maisCedo: [], aSeguir: null, maisTarde: [], proximosDias: [], semData: [] };
   const restantesHoje = [];
 
   for (const a of atividades) {
@@ -19,6 +19,8 @@ export function agruparAtividades(atividades, agora) {
       continue;
     } else if (!mesmoDia(inicio, agora)) {
       grupos.proximosDias.push(a);
+    } else if (a.dia_inteiro) {
+      grupos.diaInteiro.push(a);
     } else if (referencia(a) < agora) {
       grupos.maisCedo.push(a);
     } else {
@@ -26,6 +28,7 @@ export function agruparAtividades(atividades, agora) {
     }
   }
 
+  grupos.diaInteiro.sort(porTitulo);
   grupos.maisCedo.sort(porInicio);
   grupos.proximosDias.sort(porInicio);
   grupos.semData.sort(porTitulo);

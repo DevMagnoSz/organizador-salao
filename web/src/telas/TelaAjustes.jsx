@@ -6,9 +6,12 @@ import './TelaAjustes.css';
 const abertoComoApp = () =>
   navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 
+const megabytes = (bytes) => (bytes / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+
 // backup: { ultimoBackup, protegido, gerarArquivo, salvarArquivo, restaurar } (hooks/useBackup.js)
 // bloqueio: hooks/useBloqueioSenhas.js
-export function TelaAjustes({ backup, bloqueio }) {
+// armazenamento: null (carregando) ou { contagem: { atividades, senhas, gastos }, bytes: number|null }
+export function TelaAjustes({ backup, bloqueio, armazenamento }) {
   const [erroFaceId, setErroFaceId] = useState('');
   const ativarFaceId = () => {
     setErroFaceId('');
@@ -47,6 +50,24 @@ export function TelaAjustes({ backup, bloqueio }) {
         aoSalvarArquivo={backup.salvarArquivo}
         aoRestaurar={backup.restaurar}
       />
+
+      {armazenamento && (
+        <section>
+          <h2 className="rotulo">Armazenamento</h2>
+          <div className="cartao">
+            {[['Atividades', armazenamento.contagem.atividades], ['Senhas', armazenamento.contagem.senhas], ['Gastos', armazenamento.contagem.gastos]]
+              .map(([nome, quantidade]) => (
+                <div className="linha-medida" key={nome}>
+                  <span>{nome}</span>
+                  <span className="linha-medida__numero">{quantidade}</span>
+                </div>
+              ))}
+          </div>
+          {armazenamento.bytes != null && (
+            <p className="ajuda">Espaço usado: {megabytes(armazenamento.bytes)} MB</p>
+          )}
+        </section>
+      )}
     </main>
   );
 }

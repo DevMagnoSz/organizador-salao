@@ -84,6 +84,7 @@
   .tela-formulario__cor-circulo { transition: none; }
 }
 .tela-formulario__campo input,
+.tela-formulario__campo select,
 .tela-formulario__campo textarea {
   width: 100%;
   min-height: 48px;
@@ -95,6 +96,26 @@
   -webkit-appearance: none;
 }
 .tela-formulario__campo textarea { resize: none; }
+
+.tela-formulario__linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--alvo-toque);
+  font: var(--texto);
+  cursor: pointer;
+}
+.tela-formulario__linha input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.tela-formulario__aviso {
+  color: var(--muted);
+  font: var(--texto-meta);
+}
 
 .tela-formulario__excluir {
   min-height: var(--alvo-toque);

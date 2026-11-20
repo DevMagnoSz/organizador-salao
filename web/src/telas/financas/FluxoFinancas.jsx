@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { chaveMes, hojeLocal } from '../../dominio/financas.js';
+import { AvisoDesfazer } from '../../componentes/AvisoDesfazer.jsx';
 import { BotaoNovaAtividade } from '../../componentes/BotaoNovaAtividade.jsx';
 import { BotaoNovoGrupo } from '../../componentes/senhas/BotaoNovoGrupo.jsx';
 import { MenuAcoesCategoria } from '../../componentes/financas/MenuAcoesCategoria.jsx';
+import { fixosPendentes, lancarFixos } from '../../dominio/fixos.js';
+import { parcelar } from '../../dominio/parcelas.js';
 import { TelaInicioFinancas } from './TelaInicioFinancas.jsx';
 import { TelaListaGastos } from './TelaListaGastos.jsx';
 import { TelaFormularioGasto } from './TelaFormularioGasto.jsx';
@@ -13,12 +16,15 @@ import './FluxoFinancas.css';
 // Guarda a navegação interna da aba Finanças e mostra uma tela por vez.
 export function FluxoFinancas({
   gastos, categorias, carregado, erro, agora,
-  aoSalvar, aoExcluir, aoSalvarCategoria, aoApagarCategoria, aoTentarDeNovo,
+  aoSalvar, aoExcluir, aoSalvarVarios, aoExcluirParcelas, aoRestaurar, diaFechamento, aoMudarFechamento,
+  aoSalvarCategoria, aoApagarCategoria, aoTentarDeNovo,
 }) {
   const [navegacao, setNavegacao] = useState(() => ({
     mes: chaveMes(hojeLocal(agora)), categoriaAberta: null, formulario: null, formularioCategoria: null, relatorio: false,
   }));
   const [menuCategoria, setMenuCategoria] = useState(false);
+  const [aviso, setAviso] = useState(null); // { mensagem, excluidas }
+  const fecharAviso = useCallback(() => setAviso(null), []);
 
   const { mes, categoriaAberta, formulario, formularioCategoria, relatorio } = navegacao;
   const atualizar = (parcial) => setNavegacao((atual) => ({ ...atual, ...parcial }));
@@ -45,6 +51,7 @@ export function FluxoFinancas({
     return (
       <TelaFormularioGasto
         gasto={formulario.gasto}
+        modelo={formulario.modelo ?? null}
         categoriaInicial={formulario.categoriaInicial}
         categorias={categorias}
         agora={agora}
@@ -52,8 +59,24 @@ export function FluxoFinancas({
           await aoSalvar(novo);
           atualizar({ formulario: null, mes: chaveMes(novo.data) });
         }}
-        aoExcluir={async (id) => {
-          await aoExcluir(id);
+        aoSalvarParcelado={async (novo, n) => {
+          await aoSalvarVarios(parcelar(novo, n));
+          atualizar({ formulario: null, mes: chaveMes(novo.data) });
+        }}
+        aoDuplicar={(g) => atualizar({ formulario: { gasto: null, modelo: g, categoriaInicial: null } })}
+        aoExcluir={async () => {
+          const original = formulario.gasto;
+          let excluidas;
+          let mensagem;
+          if (original.parcelas_id) {
+            excluidas = await aoExcluirParcelas(original.parcelas_id);
+            mensagem = `${excluidas.length} parcelas excluídas`;
+          } else {
+            await aoExcluir(original.id);
+            excluidas = [original];
+            mensagem = 'Gasto excluído';
+          }
+          setAviso({ mensagem, excluidas });
           atualizar({ formulario: null });
         }}
         aoCancelar={() => atualizar({ formulario: null })}
@@ -69,6 +92,8 @@ export function FluxoFinancas({
   const botaoNovo = (categoriaInicial) => (
     <BotaoNovaAtividade rotulo="Novo gasto" aoCriar={() => criar(categoriaInicial)} />
   );
+
+  const pendentes = fixosPendentes(gastos, mes, hojeLocal(agora));
 
   let tela;
   if (aberta) {
@@ -113,6 +138,11 @@ export function FluxoFinancas({
           aoAbrirCategoria={(id) => atualizar({ categoriaAberta: id })}
           aoAbrirRelatorio={() => atualizar({ relatorio: true })}
           aoTentarDeNovo={aoTentarDeNovo}
+          agora={agora}
+          diaFechamento={diaFechamento}
+          aoMudarFechamento={aoMudarFechamento}
+          fixosPendentes={pendentes}
+          aoLancarFixos={() => aoSalvarVarios(lancarFixos(pendentes, mes))}
         />
         {carregado && !erro && (
           <>
@@ -124,5 +154,10 @@ export function FluxoFinancas({
     );
   }
 
-  return <div className="fluxo-financas">{tela}</div>;
+  return (
+    <div className="fluxo-financas">
+      {tela}
+      {aviso && <AvisoDesfazer mensagem={aviso.mensagem} aoDesfazer={() => aoRestaurar(aviso.excluidas)} aoFechar={fecharAviso} />}
+    </div>
+  );
 }

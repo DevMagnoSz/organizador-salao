@@ -31,3 +31,9 @@ export function nomeDoMes(ano, mes) {
   const nome = formatoMes.format(new Date(ano, mes, 1));
   return nome.charAt(0).toUpperCase() + nome.slice(1);
 }
+
+// Os 7 dias (domingo a sábado) da semana que contém `dia`.
+export function diasDaSemana(dia) {
+  const domingo = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() - dia.getDay());
+  return Array.from({ length: 7 }, (_, i) => new Date(domingo.getFullYear(), domingo.getMonth(), domingo.getDate() + i));
+}

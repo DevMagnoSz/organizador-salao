@@ -26,7 +26,8 @@ export function TelaFormularioSenha({ credencial, tipo: tipoInicial = 'conta', g
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  const wifi = tipo === 'wifi';
+  const conta = tipo === 'conta';
+  const nota = tipo === 'nota';
 
   async function enviar(evento) {
     evento.preventDefault();
@@ -38,11 +39,11 @@ export function TelaFormularioSenha({ credencial, tipo: tipoInicial = 'conta', g
         id: credencial?.id ?? crypto.randomUUID(),
         tipo,
         titulo: titulo.trim(),
-        usuario: wifi ? '' : usuario,
-        senha,
-        site: wifi ? '' : site,
+        usuario: conta ? usuario : '',
+        senha: nota ? '' : senha,
+        site: conta ? site : '',
         notas,
-        segredo_2fa: wifi ? '' : (credencial?.segredo_2fa ?? ''), // sem campo no formulário; editar preserva a chave existente
+        segredo_2fa: conta ? (credencial?.segredo_2fa ?? '') : '', // sem campo no formulário; editar preserva a chave existente
         grupo_id: grupoId || null,
         deleted_at: null,
       });
@@ -72,41 +73,44 @@ export function TelaFormularioSenha({ credencial, tipo: tipoInicial = 'conta', g
 
         {!edicao && (
           <div className="formulario-senha__segmentos" role="group" aria-label="Tipo">
-            <button type="button" aria-pressed={!wifi} onClick={() => setTipo('conta')}>Conta</button>
-            <button type="button" aria-pressed={wifi} onClick={() => setTipo('wifi')}>Wi-Fi</button>
+            <button type="button" aria-pressed={conta} onClick={() => setTipo('conta')}>Conta</button>
+            <button type="button" aria-pressed={tipo === 'wifi'} onClick={() => setTipo('wifi')}>Wi-Fi</button>
+            <button type="button" aria-pressed={nota} onClick={() => setTipo('nota')}>Nota</button>
           </div>
         )}
 
-        <Campo id="campo-titulo" rotulo={wifi ? 'Nome da rede' : 'Site ou app'}>
+        <Campo id="campo-titulo" rotulo={nota ? 'Título' : conta ? 'Site ou app' : 'Nome da rede'}>
           <input id="campo-titulo" name="titulo" type="text" autoComplete="off" maxLength={200}
             autoFocus={!edicao} value={titulo} onChange={(e) => setTitulo(e.target.value)} />
         </Campo>
 
-        {!wifi && (
+        {conta && (
           <Campo id="campo-usuario" rotulo="Usuário">
             <input id="campo-usuario" name="usuario" type="text" inputMode="email" autoComplete="off"
               autoCapitalize="none" spellCheck={false} value={usuario} onChange={(e) => setUsuario(e.target.value)} />
           </Campo>
         )}
 
-        <Campo id="campo-senha" rotulo="Senha">
-          <div className="formulario-senha__senha">
-            <input id="campo-senha" name="senha" type={senhaVisivel ? 'text' : 'password'} autoComplete="new-password"
-              autoCapitalize="none" spellCheck={false} value={senha} onChange={(e) => setSenha(e.target.value)} />
-            <button type="button" className="formulario-senha__olho" aria-pressed={senhaVisivel}
-              aria-label={senhaVisivel ? 'Ocultar senha' : 'Mostrar senha'} onClick={() => setSenhaVisivel(!senhaVisivel)}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
-                <circle cx="12" cy="12" r="3" />
-                {senhaVisivel && <path d="M4 4l16 16" />}
-              </svg>
-            </button>
-          </div>
-          <button type="button" className="formulario-senha__sugerir" onClick={sugerirSenha}>Sugerir senha forte</button>
-        </Campo>
+        {!nota && (
+          <Campo id="campo-senha" rotulo="Senha">
+            <div className="formulario-senha__senha">
+              <input id="campo-senha" name="senha" type={senhaVisivel ? 'text' : 'password'} autoComplete="new-password"
+                autoCapitalize="none" spellCheck={false} value={senha} onChange={(e) => setSenha(e.target.value)} />
+              <button type="button" className="formulario-senha__olho" aria-pressed={senhaVisivel}
+                aria-label={senhaVisivel ? 'Ocultar senha' : 'Mostrar senha'} onClick={() => setSenhaVisivel(!senhaVisivel)}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                  <circle cx="12" cy="12" r="3" />
+                  {senhaVisivel && <path d="M4 4l16 16" />}
+                </svg>
+              </button>
+            </div>
+            <button type="button" className="formulario-senha__sugerir" onClick={sugerirSenha}>Sugerir senha forte</button>
+          </Campo>
+        )}
 
-        {!wifi && (
+        {conta && (
           <>
             <Campo id="campo-site" rotulo="Site">
               <input id="campo-site" name="site" type="url" inputMode="url" autoComplete="off"
@@ -123,8 +127,13 @@ export function TelaFormularioSenha({ credencial, tipo: tipoInicial = 'conta', g
         </Campo>
 
         <Campo id="campo-notas" rotulo="Notas">
-          <textarea id="campo-notas" name="notas" autoComplete="off" rows={4} maxLength={2000}
-            value={notas} onChange={(e) => setNotas(e.target.value)} />
+          {nota ? (
+            <textarea id="campo-notas" name="notas" autoComplete="off" rows={10} maxLength={10000}
+              value={notas} onChange={(e) => setNotas(e.target.value)} />
+          ) : (
+            <textarea id="campo-notas" name="notas" autoComplete="off" rows={4} maxLength={2000}
+              value={notas} onChange={(e) => setNotas(e.target.value)} />
+          )}
         </Campo>
       </div>
     </form>

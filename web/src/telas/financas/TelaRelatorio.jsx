@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { agrupar, daCategoria, deslocarMes, formatarValor, noPeriodo, nomeMes, raizes, total } from '../../dominio/financas.js';
+import { gerarCsv } from '../../dominio/csv.js';
+import { compartilharArquivo } from '../../servicos/compartilharArquivo.js';
 import { GraficoBarras } from '../../componentes/financas/GraficoBarras.jsx';
 import { GraficoColunas } from '../../componentes/financas/GraficoColunas.jsx';
 import { Segmentos } from '../../componentes/financas/Segmentos.jsx';
@@ -13,6 +15,7 @@ export function TelaRelatorio({ gastos, categorias, mesInicial, aoVoltar }) {
   const [mes, setMes] = useState(mesInicial);
   const [por, setPor] = useState('categoria');
   const [filtro, setFiltro] = useState('');
+  const [erro, setErro] = useState('');
 
   const periodo = tipo === 'mes' ? mes : mes.slice(0, 4);
   const doPeriodo = noPeriodo(gastos, periodo);
@@ -20,6 +23,15 @@ export function TelaRelatorio({ gastos, categorias, mesInicial, aoVoltar }) {
   const itens = agrupar(itensDoFiltro, por, categorias, periodo);
   const totalPeriodo = total(itensDoFiltro);
   const passo = tipo === 'mes' ? 1 : 12;
+  async function exportar() {
+    setErro('');
+    const arquivo = new File([gerarCsv(itensDoFiltro, categorias)], `gastos-${periodo}.csv`, { type: 'text/csv' });
+    try {
+      await compartilharArquivo(arquivo);
+    } catch (e) {
+      setErro(e.message || 'Não foi possível exportar.');
+    }
+  }
   const opcoesAgrupar = [
     ['categoria', 'Categoria'], ['subcategoria', 'Subcategoria'], ['forma', 'Pagamento'],
     ['tempo', tipo === 'mes' ? 'Por dia' : 'Por mês'],
@@ -72,6 +84,11 @@ export function TelaRelatorio({ gastos, categorias, mesInicial, aoVoltar }) {
               : <GraficoBarras itens={itens} total={totalPeriodo} />}
           </>
         )}
+
+        <button type="button" className="relatorio__exportar" onClick={exportar} disabled={itensDoFiltro.length === 0}>
+          Exportar CSV
+        </button>
+        {erro && <p role="alert" className="relatorio__erro">{erro}</p>}
       </div>
     </div>
   );

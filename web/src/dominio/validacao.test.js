@@ -57,3 +57,37 @@ test('gasto: centavos inteiros, dia do calendário válido, forma e categoria co
   assert.throws(() => validarGasto({ ...base, categoria_id: id() }, [cat]), /Categoria/);
   assert.equal(validarGasto({ ...base, categoria_id: null }, []).categoria_id, null);
 });
+
+test('atividade: dia inteiro e repetição', () => {
+  const base = { id: id(), titulo: 'x', inicio: '2026-11-16T03:00:00Z', fim: '2026-11-16T04:00:00Z' };
+  const d = validarAtividade({ ...base, dia_inteiro: true });
+  assert.equal(d.fim, null);
+  assert.equal(validarAtividade(base).repeticao, null);
+  assert.deepEqual(validarAtividade({ ...base, repeticao: 'semanal', excecoes: ['2026-11-23', '2026-11-23'] }).excecoes, ['2026-11-23']);
+  assert.deepEqual(validarAtividade({ ...base, excecoes: ['2026-11-23'] }).excecoes, []); // sem repetição, sem exceções
+  assert.throws(() => validarAtividade({ id: id(), titulo: 'x', repeticao: 'semanal' }), /repetir/);
+  assert.throws(() => validarAtividade({ ...base, repeticao: 'diaria' }), /Repetição/);
+  assert.throws(() => validarAtividade({ ...base, repeticao: 'mensal', excecoes: ['23/11'] }), /pulados/);
+  assert.throws(() => validarAtividade({ id: id(), titulo: 'x', dia_inteiro: true }), /dia/);
+});
+
+test('senha: nota segura só guarda título e notas', () => {
+  const n = validarSenha({ id: id(), tipo: 'nota', titulo: 'Cartão', usuario: 'u', senha: 's', site: 'x.com', notas: 'n' }, []);
+  assert.deepEqual([n.usuario, n.senha, n.site, n.notas], ['', '', '', 'n']);
+});
+
+test('categoria: orçamento só na principal', () => {
+  const casa = { id: id(), nome: 'Casa', pai_id: null };
+  assert.equal(validarCategoriaGasto({ ...casa, orcamento_centavos: 100000 }, [casa]).orcamento_centavos, 100000);
+  assert.equal(validarCategoriaGasto({ id: id(), nome: 'Luz', pai_id: casa.id, orcamento_centavos: 5 }, [casa]).orcamento_centavos, null);
+  assert.throws(() => validarCategoriaGasto({ ...casa, orcamento_centavos: 0 }, [casa]), /Orçamento/);
+});
+
+test('gasto: fixo e parcelas', () => {
+  const base = { id: id(), valor_centavos: 100, data: '2026-11-16', forma_pagamento: 'credito' };
+  const p = validarGasto({ ...base, fixo_id: id(), parcelas_id: id(), parcela: 2, parcelas: 6 }, []);
+  assert.equal(p.parcelas, 6);
+  assert.equal(validarGasto(base, []).parcelas_id, null);
+  assert.throws(() => validarGasto({ ...base, parcelas_id: id(), parcela: 7, parcelas: 6 }, []), /Parcelamento/);
+  assert.throws(() => validarGasto({ ...base, parcela: 1 }, []), /Parcelamento/);
+});
