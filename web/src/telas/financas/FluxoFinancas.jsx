@@ -54,6 +54,7 @@ export function FluxoFinancas({
         modelo={formulario.modelo ?? null}
         categoriaInicial={formulario.categoriaInicial}
         categorias={categorias}
+        gastos={gastos}
         agora={agora}
         aoSalvar={async (novo) => {
           await aoSalvar(novo);

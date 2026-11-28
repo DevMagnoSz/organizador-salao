@@ -64,3 +64,8 @@ test('escapa título e descrição', () => {
 test('sem início lança erro', () => {
   assert.throws(() => gerarIcs({ id: 'a6', titulo: 'Sem data', inicio: null }, agora), { message: 'Atividade sem data.' });
 });
+
+test('dias úteis viram semanal de segunda a sexta', () => {
+  const l = linhas({ id: 'a5', titulo: 'Daily', inicio: new Date(2026, 10, 13, 9).toISOString(), fim: null, repeticao: 'diasuteis' });
+  assert.ok(l.includes('RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR'));
+});

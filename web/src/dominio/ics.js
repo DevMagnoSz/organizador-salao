@@ -2,7 +2,7 @@
 import { chaveDia } from './calendario.js';
 
 const UMA_HORA_MS = 60 * 60 * 1000;
-const FREQUENCIA = { semanal: 'WEEKLY', mensal: 'MONTHLY' };
+const FREQUENCIA = { diaria: 'DAILY', diasuteis: 'WEEKLY;BYDAY=MO,TU,WE,TH,FR', semanal: 'WEEKLY', mensal: 'MONTHLY' };
 
 // AAAAMMDDTHHMMSSZ (UTC).
 const dataUtc = (data) => data.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');

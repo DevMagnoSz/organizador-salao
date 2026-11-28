@@ -4,7 +4,6 @@ import { criptografarBackup, descriptografarBackup } from '../dominio/backup.js'
 import { compartilharArquivo } from '../servicos/compartilharArquivo.js';
 
 const CHAVE_ULTIMO = 'agenda.ultimoBackup'; // preferência do aparelho
-const TRINTA_DIAS_MS = 30 * 24 * 60 * 60 * 1000;
 
 function lerUltimo() {
   try { return localStorage.getItem(CHAVE_ULTIMO); } catch { return null; }
@@ -38,7 +37,5 @@ export function useBackup() {
     location.reload();
   }
 
-  const atrasado = !ultimoBackup || Date.now() - Date.parse(ultimoBackup) > TRINTA_DIAS_MS;
-
-  return { ultimoBackup, atrasado, protegido, gerarArquivo, salvarArquivo, restaurar };
+  return { ultimoBackup, protegido, gerarArquivo, salvarArquivo, restaurar };
 }

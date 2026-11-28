@@ -7,6 +7,7 @@ import { GradeMes } from '../componentes/GradeMes.jsx';
 import { GradeAno } from '../componentes/GradeAno.jsx';
 import { GrupoAtividades } from '../componentes/GrupoAtividades.jsx';
 import { ItemAtividade } from '../componentes/ItemAtividade.jsx';
+import { Lupa } from '../componentes/Icones.jsx';
 import './TelaMes.css';
 
 const horario = ({ inicio, fim, dia_inteiro: diaInteiro }) => (diaInteiro ? 'Dia inteiro' : fim ? `${formatarHora(inicio)} – ${formatarHora(fim)}` : formatarHora(inicio));
@@ -28,7 +29,7 @@ const Chevron = ({ caminho }) => (
   </svg>
 );
 
-export function TelaMes({ atividades, agora, diaSelecionado, aoSelecionarDia, aoEditar, aoAbrirOpcoes }) {
+export function TelaMes({ atividades, agora, diaSelecionado, aoSelecionarDia, aoEditar, aoAbrirOpcoes, aoBuscar }) {
   const [mesVisivel, setMesVisivel] = useState({ ano: diaSelecionado.getFullYear(), mes: diaSelecionado.getMonth() });
   const [visao, setVisao] = useState('mes');
   const { ano, mes } = mesVisivel;
@@ -117,6 +118,9 @@ export function TelaMes({ atividades, agora, diaSelecionado, aoSelecionarDia, ao
         </button>
         <button type="button" className="tela-mes__seta" aria-label={`${PASSO[visao] === 'Semana' ? 'Próxima' : 'Próximo'} ${PASSO[visao].toLowerCase()}`} onClick={() => deslocar(1)}>
           <Chevron caminho="m9 18 6-6-6-6" />
+        </button>
+        <button type="button" className="tela-mes__seta tela-mes__lupa" aria-label="Buscar" onClick={aoBuscar}>
+          <Lupa />
         </button>
       </header>
 

@@ -48,3 +48,19 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Link da reunião (primeiro endereço da descrição): fica fora do botão principal. */
+.cartao-proxima__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--alvo-toque);
+  margin: -8px 0 8px 16px;
+  padding: 0 14px;
+  border-radius: var(--raio-chip);
+  background: var(--accent-ink);
+  color: var(--accent);
+  font: var(--texto-meta);
+  font-weight: 600;
+  text-decoration: none;
+}

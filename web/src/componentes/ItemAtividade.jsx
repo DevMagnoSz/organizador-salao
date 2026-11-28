@@ -1,7 +1,11 @@
+import { primeiroLink } from '../dominio/link.js';
+import { REPETICOES } from '../dominio/recorrencia.js';
+import { IconeLink } from './Icones.jsx';
 import './ItemAtividade.css';
 
 export function ItemAtividade({ atividade, meta, passada, aoEditar, aoAbrirOpcoes }) {
   const { titulo, cor, repeticao } = atividade;
+  const link = primeiroLink(atividade.descricao);
   return (
     <li className={`item-atividade${passada ? ' item-atividade--passada' : ''}`}>
       <span
@@ -18,12 +22,17 @@ export function ItemAtividade({ atividade, meta, passada, aoEditar, aoAbrirOpcoe
                 <path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2" />
                 <path d="M18.5 2v4h-4M5.5 22v-4h4" />
               </svg>
-              <span className="item-atividade__so-leitor">{repeticao === 'semanal' ? 'repete toda semana' : 'repete todo mês'}</span>
+              <span className="item-atividade__so-leitor">{`repete: ${REPETICOES[repeticao]}`}</span>
             </>
           )}
         </span>
         {meta && <span className="item-atividade__meta">{meta}</span>}
       </button>
+      {link && (
+        <a className="item-atividade__opcoes item-atividade__link" href={link} target="_blank" rel="noopener noreferrer" aria-label={`Abrir link: ${titulo}`}>
+          <IconeLink />
+        </a>
+      )}
       <button
         type="button"
         className="item-atividade__opcoes"

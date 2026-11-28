@@ -10,7 +10,7 @@ const falhar = (mensagem) => { throw new ErroValidacao(mensagem); };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CORES = ['padrao', 'azul', 'petroleo', 'ambar', 'terracota', 'grafite'];
 const FORMAS = ['debito', 'credito', 'pix'];
-const REPETICOES = [null, 'semanal', 'mensal'];
+const REPETICOES = [null, 'diaria', 'diasuteis', 'semanal', 'mensal'];
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
 const mesmoNome = (a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }) === 0;
 

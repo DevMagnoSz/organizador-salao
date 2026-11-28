@@ -66,7 +66,7 @@ test('atividade: dia inteiro e repetição', () => {
   assert.deepEqual(validarAtividade({ ...base, repeticao: 'semanal', excecoes: ['2026-11-23', '2026-11-23'] }).excecoes, ['2026-11-23']);
   assert.deepEqual(validarAtividade({ ...base, excecoes: ['2026-11-23'] }).excecoes, []); // sem repetição, sem exceções
   assert.throws(() => validarAtividade({ id: id(), titulo: 'x', repeticao: 'semanal' }), /repetir/);
-  assert.throws(() => validarAtividade({ ...base, repeticao: 'diaria' }), /Repetição/);
+  assert.throws(() => validarAtividade({ ...base, repeticao: 'anual' }), /Repetição/);
   assert.throws(() => validarAtividade({ ...base, repeticao: 'mensal', excecoes: ['23/11'] }), /pulados/);
   assert.throws(() => validarAtividade({ id: id(), titulo: 'x', dia_inteiro: true }), /dia/);
 });

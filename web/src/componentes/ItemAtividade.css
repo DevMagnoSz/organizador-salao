@@ -69,3 +69,5 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.item-atividade__link { color: var(--accent); }

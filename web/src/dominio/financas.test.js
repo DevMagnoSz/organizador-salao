@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   FORMAS_PAGAMENTO, SEM_CATEGORIA, paraCentavos, textoDeCentavos, formatarValor, hojeLocal, chaveMes,
   deslocarMes, nomeMes, nomeMesCurto, rotuloDia, noPeriodo, total, raizDe, subcategoriasDe, raizes,
-  nomeCategoria, daCategoria, agrupar, porDia,
+  nomeCategoria, daCategoria, agrupar, porDia, maisUsadas,
 } from './financas.js';
 
 const categorias = [
@@ -167,4 +167,11 @@ test('porDia: datas decrescentes, dentro do dia o mais recente primeiro, com tot
   assert.deepEqual(r.map((d) => d.data), ['2026-11-03', '2026-11-01']);
   assert.deepEqual(r.map((d) => d.total), [200, 400]);
   assert.deepEqual(r[1].gastos, [c, a]);
+});
+
+test('maisUsadas: por quantidade de gastos, empate pelo nome, ignora categoria apagada', () => {
+  const gastos = [gasto(1, '2026-11-01', 's1'), gasto(1, '2026-11-02', 'c2'), gasto(1, '2026-11-03', 's1'),
+    gasto(1, '2026-11-04', 'c1'), gasto(1, '2026-11-05', 'apagada'), gasto(1, '2026-11-06')];
+  assert.deepEqual(maisUsadas(gastos, categorias).map((c) => c.id), ['s1', 'c1', 'c2']);
+  assert.deepEqual(maisUsadas(gastos, categorias, 1).map((c) => c.id), ['s1']);
 });

@@ -1,8 +1,11 @@
 import { descreverTempoRelativo, formatarHora } from '../dominio/datas.js';
+import { primeiroLink } from '../dominio/link.js';
+import { IconeLink } from './Icones.jsx';
 import './CartaoProxima.css';
 
 export function CartaoProxima({ atividade, agora, aoEditar, aoAbrirOpcoes }) {
   const { titulo, descricao, inicio, fim } = atividade;
+  const link = primeiroLink(descricao);
   const relativo = descreverTempoRelativo(inicio, fim, agora);
   const horario = [fim ? `${formatarHora(inicio)} – ${formatarHora(fim)}` : formatarHora(inicio), relativo]
     .filter(Boolean)
@@ -14,6 +17,11 @@ export function CartaoProxima({ atividade, agora, aoEditar, aoAbrirOpcoes }) {
         <span className="cartao-proxima__titulo">{titulo}</span>
         {descricao && <span className="cartao-proxima__descricao">{descricao}</span>}
       </button>
+      {link && (
+        <a className="cartao-proxima__link" href={link} target="_blank" rel="noopener noreferrer">
+          <IconeLink /> Abrir link
+        </a>
+      )}
       <button
         type="button"
         className="cartao-proxima__opcoes"

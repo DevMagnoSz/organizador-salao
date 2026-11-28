@@ -153,3 +153,24 @@
 }
 .tela-formulario__salvar:active { transform: scale(.98); }
 .tela-formulario__salvar:disabled { opacity: .6; }
+
+.tela-formulario__duracoes {
+  display: flex;
+  gap: 8px;
+}
+.tela-formulario__duracao {
+  flex: 1;
+  min-height: var(--alvo-toque);
+  border: 0;
+  border-radius: var(--raio-chip);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--texto-meta);
+  cursor: pointer;
+  transition: transform var(--transicao-toque);
+}
+.tela-formulario__duracao:active { transform: scale(.98); }
+.tela-formulario__duracao[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}

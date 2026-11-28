@@ -61,3 +61,4 @@
 .tela-mes__livre { margin-top: -4px; padding: 0 0 4px; font: var(--texto-meta); color: var(--muted); }
 
 .tela-mes .segmentos { margin-bottom: 16px; }
+.tela-mes__lupa { color: var(--accent); }

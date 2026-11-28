@@ -8,7 +8,7 @@ import { useFinancas } from './hooks/useFinancas.js';
 import { useBloqueioSenhas } from './hooks/useBloqueioSenhas.js';
 import { useArmazenamento } from './hooks/useArmazenamento.js';
 import { AvisoDesfazer } from './componentes/AvisoDesfazer.jsx';
-import { pularOcorrencia } from './dominio/recorrencia.js';
+import { pularOcorrencia, separarOcorrencia } from './dominio/recorrencia.js';
 import { gerarIcs } from './dominio/ics.js';
 import { parcelar } from './dominio/parcelas.js';
 import { compartilharArquivo } from './servicos/compartilharArquivo.js';
@@ -38,7 +38,7 @@ export default function App() {
   const agora = useAgora();
   const [aba, setAba] = useState('hoje');
   const [diaSelecionado, setDiaSelecionado] = useState(() => new Date());
-  const [formulario, setFormulario] = useState(null); // null = fechado; { atividade, dataInicial, modelo }
+  const [formulario, setFormulario] = useState(null); // null = fechado; { atividade, dataInicial, modelo, serie }
   const [recepcao, setRecepcao] = useState(true); // cumprimento uma vez a cada abertura do app
   const [menu, setMenu] = useState(null); // atividade com o menu "…" aberto
   const [busca, setBusca] = useState(false);
@@ -73,14 +73,22 @@ export default function App() {
   );
 
   if (formulario) {
+    // "Editar só este dia": `serie` já pula o dia; grava a avulsa primeiro (se a 2ª gravação falhar, sobra um
+    // dia repetido na tela, nada se perde).
+    const { serie } = formulario;
     return (
       <TelaFormularioAtividade
-        atividades={estado.atividades}
+        atividades={serie ? estado.atividades.map((a) => (a.id === serie.id ? serie : a)) : estado.atividades}
         atividade={formulario.atividade}
         dataInicial={formulario.dataInicial}
         modelo={formulario.modelo}
+        soEsteDia={!!serie}
         agora={agora}
-        aoSalvar={async (atividade) => { await estado.salvar(atividade); setFormulario(null); }}
+        aoSalvar={async (atividade) => {
+          await estado.salvar(atividade);
+          if (serie) await estado.salvar(serie);
+          setFormulario(null);
+        }}
         aoExcluir={async (id) => { await excluirAtividade(id); setFormulario(null); }}
         aoCancelar={() => setFormulario(null)}
       />
@@ -95,6 +103,7 @@ export default function App() {
         gasto={gastoAberto.gasto}
         modelo={gastoAberto.modelo}
         categorias={financas.categorias}
+        gastos={financas.gastos}
         agora={agora}
         aoSalvar={async (gasto) => { await financas.salvar(gasto); fechar(); }}
         aoSalvarParcelado={async (gasto, n) => { await financas.salvarVarios(parcelar(gasto, n)); fechar(); }}
@@ -137,8 +146,6 @@ export default function App() {
             agora={agora}
             aoEditar={editar}
             aoAbrirOpcoes={setMenu}
-            avisoBackup={backup.atrasado && estado.atividades.length > 0}
-            aoAbrirAjustes={() => setAba('ajustes')}
             aoBuscar={() => setBusca(true)}
           />
         )}
@@ -150,6 +157,7 @@ export default function App() {
             aoSelecionarDia={setDiaSelecionado}
             aoEditar={editar}
             aoAbrirOpcoes={setMenu}
+            aoBuscar={() => setBusca(true)}
           />
         )}
         {aba === 'financas' && (
@@ -220,6 +228,11 @@ export default function App() {
           podeMoverParaAmanha={podeMoverParaAmanha(menu, agora)}
           aoFechar={fecharMenu}
           aoEditar={() => { fecharMenu(); editar(menu); }}
+          aoEditarEsteDia={() => {
+            fecharMenu();
+            const { serie, avulsa } = separarOcorrencia(serieDe(menu), menu);
+            setFormulario({ atividade: null, modelo: avulsa, serie });
+          }}
           aoMoverParaAmanha={() => { fecharMenu(); estado.atualizar(moverParaAmanha(menu, agora)); }}
           aoMoverPara={(dia) => { fecharMenu(); estado.atualizar(moverParaDia(menu, dia)); }}
           aoPular={() => { fecharMenu(); estado.atualizar(pularOcorrencia(serieDe(menu), menu.ocorrencia)); }}

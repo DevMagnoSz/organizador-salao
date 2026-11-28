@@ -21,7 +21,7 @@ const ICONES = {
 
 export function MenuAcoesAtividade({
   atividade, podeMoverParaAmanha,
-  aoFechar, aoEditar, aoMoverParaAmanha, aoMoverPara, aoPular, aoAdicionarAoCalendario, aoDuplicar, aoExcluir,
+  aoFechar, aoEditar, aoEditarEsteDia, aoMoverParaAmanha, aoMoverPara, aoPular, aoAdicionarAoCalendario, aoDuplicar, aoExcluir,
 }) {
   const dialogo = useRef(null);
   const [confirmando, setConfirmando] = useState(false);
@@ -89,8 +89,14 @@ export function MenuAcoesAtividade({
       <div className="menu-acoes__cartao">
         <button type="button" className="menu-acoes__acao" onClick={aoEditar}>
           <Icone caminho={ICONES.editar} />
-          Editar
+          {ocorrencia ? 'Editar a série' : 'Editar'}
         </button>
+        {ocorrencia && (
+          <button type="button" className="menu-acoes__acao" onClick={aoEditarEsteDia}>
+            <Icone caminho={ICONES.editar} />
+            Editar só este dia
+          </button>
+        )}
         {podeMoverParaAmanha && !repeticao && (
           <button type="button" className="menu-acoes__acao" onClick={aoMoverParaAmanha}>
             <Icone caminho={ICONES.amanha} />

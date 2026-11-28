@@ -164,3 +164,13 @@ export function porDia(gastos) {
       gastos: lista.sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
     }));
 }
+
+// Categorias (ou subcategorias) com mais gastos, para o topo do seletor no formulário.
+export function maisUsadas(gastos, categorias, limite = 3) {
+  const contagem = new Map();
+  for (const g of gastos) if (g.categoria_id) contagem.set(g.categoria_id, (contagem.get(g.categoria_id) ?? 0) + 1);
+  return categorias
+    .filter((c) => contagem.has(c.id))
+    .sort((a, b) => contagem.get(b.id) - contagem.get(a.id) || ordemNome(a, b))
+    .slice(0, limite);
+}

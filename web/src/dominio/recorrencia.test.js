@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { expandirOcorrencias, pularOcorrencia, chaveOcorrencia } from './recorrencia.js';
+import { expandirOcorrencias, pularOcorrencia, chaveOcorrencia, separarOcorrencia } from './recorrencia.js';
 
 const serie = (repeticao, inicio, fim = null, excecoes = []) => ({ id: 's', titulo: 'R', inicio: inicio.toISOString(), fim: fim?.toISOString() ?? null, repeticao, excecoes });
 const dias = (lista) => lista.map((a) => a.ocorrencia);
@@ -34,4 +34,22 @@ test('pular um dia e chave única', () => {
   const r = expandirOcorrencias([s], new Date(2026, 10, 1), new Date(2026, 10, 17));
   assert.deepEqual(dias(r), ['2026-11-02', '2026-11-16']);
   assert.equal(chaveOcorrencia(r[0]), 's:2026-11-02');
+});
+
+test('diária e dias úteis', () => {
+  const sexta = new Date(2026, 10, 20, 9);
+  assert.deepEqual(dias(expandirOcorrencias([serie('diaria', sexta)], new Date(2026, 10, 21), new Date(2026, 10, 24))), ['2026-11-21', '2026-11-22', '2026-11-23']);
+  assert.deepEqual(dias(expandirOcorrencias([serie('diasuteis', sexta)], new Date(2026, 10, 20), new Date(2026, 10, 25))), ['2026-11-20', '2026-11-23', '2026-11-24']);
+});
+
+test('separar uma ocorrência: pula o dia na série e devolve atividade avulsa', () => {
+  const s = serie('semanal', new Date(2026, 10, 2, 9), new Date(2026, 10, 2, 10));
+  const [ocorrencia] = expandirOcorrencias([s], new Date(2026, 10, 9), new Date(2026, 10, 10));
+  const { serie: nova, avulsa } = separarOcorrencia(s, ocorrencia);
+  assert.deepEqual(nova.excecoes, ['2026-11-09']);
+  assert.equal(avulsa.repeticao, null);
+  assert.deepEqual(avulsa.excecoes, []);
+  assert.equal(avulsa.id, undefined);
+  assert.equal(avulsa.ocorrencia, undefined);
+  assert.equal(avulsa.inicio, ocorrencia.inicio);
 });

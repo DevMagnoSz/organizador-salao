@@ -40,20 +40,3 @@
   cursor: pointer;
 }
 
-.tela-hoje__aviso-backup {
-  width: 100%;
-  min-height: var(--alvo-toque);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: var(--raio-cartao);
-  background: var(--surface);
-  color: var(--danger);
-  font: var(--texto-meta);
-  text-align: left;
-  cursor: pointer;
-}

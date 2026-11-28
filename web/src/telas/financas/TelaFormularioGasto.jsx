@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FORMAS_PAGAMENTO, formatarValor, hojeLocal, paraCentavos, raizes, subcategoriasDe, textoDeCentavos } from '../../dominio/financas.js';
+import { FORMAS_PAGAMENTO, formatarValor, hojeLocal, maisUsadas, nomeCategoria, paraCentavos, raizes, subcategoriasDe, textoDeCentavos } from '../../dominio/financas.js';
 import '../senhas/TelaFormularioSenha.css';
 import { Segmentos } from '../../componentes/financas/Segmentos.jsx';
 import './TelaFormularioGasto.css';
@@ -19,7 +19,7 @@ const OPCOES_PARCELAS = Array.from({ length: 23 }, (_, i) => i + 2);
 // `modelo` (Duplicar) preenche como novo, com a data de hoje.
 // aoSalvar, aoSalvarParcelado e aoExcluir podem lançar Error com .message.
 export function TelaFormularioGasto({
-  gasto, modelo = null, categoriaInicial = null, categorias, agora, aoSalvar, aoSalvarParcelado, aoDuplicar, aoExcluir, aoCancelar,
+  gasto, modelo = null, categoriaInicial = null, categorias, gastos = [], agora, aoSalvar, aoSalvarParcelado, aoDuplicar, aoExcluir, aoCancelar,
 }) {
   const edicao = gasto !== null;
   const origem = gasto ?? modelo;
@@ -99,6 +99,8 @@ export function TelaFormularioGasto({
     }
   }
 
+  const usadas = edicao ? [] : maisUsadas(gastos, categorias);
+
   return (
     <form className="formulario-senha" onSubmit={enviar} noValidate>
       <header className="formulario-senha__barra">
@@ -148,6 +150,11 @@ export function TelaFormularioGasto({
         <Campo id="campo-categoria" rotulo="Categoria">
           <select id="campo-categoria" name="categoria_id" value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}>
             <option value="">Sem categoria</option>
+            {usadas.length > 0 && (
+              <optgroup label="Mais usadas">
+                {usadas.map((c) => <option key={`uso-${c.id}`} value={c.id}>{nomeCategoria(c.id, categorias)}</option>)}
+              </optgroup>
+            )}
             {raizes(categorias).map((raiz) => (
               <optgroup key={raiz.id} label={raiz.nome}>
                 <option value={raiz.id}>{raiz.nome} (geral)</option>

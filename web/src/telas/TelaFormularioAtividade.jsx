@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { CORES } from '../dominio/coresAtividade.js';
 import { conflitos } from '../dominio/conflitos.js';
+import { REPETICOES } from '../dominio/recorrencia.js';
 import { deCampoDataHora, fimAoMudarInicio, formatarHora, paraCampoDataHora, sugerirInicio } from '../dominio/datas.js';
 import './TelaFormularioAtividade.css';
 
 const TEMPO_CONFIRMACAO_MS = 4000;
+const DURACOES = [[15, '15 min'], [30, '30 min'], [60, '1 h'], [120, '2 h']];
 
 function validar({ titulo, inicio, fim, diaInteiro, dia, repeticao }) {
   if (!titulo.trim()) return 'Informe o título.';
@@ -16,8 +18,8 @@ function validar({ titulo, inicio, fim, diaInteiro, dia, repeticao }) {
 }
 
 // Só em nova (atividade = null), opcionais: dataInicial = dia escolhido no calendário (sugere o início);
-// modelo = atividade de base para preencher os campos (Duplicar).
-export function TelaFormularioAtividade({ atividade, dataInicial = null, modelo = null, atividades = [], agora = new Date(), aoSalvar, aoExcluir, aoCancelar }) {
+// modelo = atividade de base para preencher os campos (Duplicar); soEsteDia = o modelo é um dia separado da série.
+export function TelaFormularioAtividade({ atividade, dataInicial = null, modelo = null, soEsteDia = false, atividades = [], agora = new Date(), aoSalvar, aoExcluir, aoCancelar }) {
   const edicao = atividade !== null;
   const base = atividade ?? modelo;
   const [titulo, setTitulo] = useState(base?.titulo ?? '');
@@ -38,6 +40,9 @@ export function TelaFormularioAtividade({ atividade, dataInicial = null, modelo 
     setFim(fimAoMudarInicio(inicio, novo, fim));
     setInicio(novo);
   }
+
+  const duracaoAtual = inicio && fim ? (new Date(fim) - new Date(inicio)) / 60_000 : null;
+  const aplicarDuracao = (min) => setFim(paraCampoDataHora(new Date(new Date(inicio).getTime() + min * 60_000).toISOString()));
 
   function mudarDiaInteiro(marcado) {
     if (marcado) {
@@ -105,7 +110,7 @@ export function TelaFormularioAtividade({ atividade, dataInicial = null, modelo 
     <form className="tela-formulario" onSubmit={enviar} noValidate>
       <header className="tela-formulario__barra">
         <button type="button" className="tela-formulario__cancelar" onClick={aoCancelar}>Cancelar</button>
-        <h1 className="tela-formulario__titulo">{edicao ? 'Editar atividade' : 'Nova atividade'}</h1>
+        <h1 className="tela-formulario__titulo">{edicao ? 'Editar atividade' : soEsteDia ? 'Editar este dia' : 'Nova atividade'}</h1>
       </header>
 
       <div className="tela-formulario__campos">
@@ -145,6 +150,15 @@ export function TelaFormularioAtividade({ atividade, dataInicial = null, modelo 
                 name="fim"
                 autoComplete="off" type="datetime-local" value={fim} min={inicio || undefined} onChange={(e) => setFim(e.target.value)} />
             </div>
+            {inicio && (
+              <div className="tela-formulario__duracoes" role="group" aria-label="Duração">
+                {DURACOES.map(([min, rotulo]) => (
+                  <button key={min} type="button" className="tela-formulario__duracao" aria-pressed={duracaoAtual === min} onClick={() => aplicarDuracao(min)}>
+                    {rotulo}
+                  </button>
+                ))}
+              </div>
+            )}
             {sobrepostas.length > 0 && (
               <p className="tela-formulario__aviso" role="status">
                 Sobrepõe “{sobrepostas[0].titulo}” ({horario(sobrepostas[0])})
@@ -153,17 +167,16 @@ export function TelaFormularioAtividade({ atividade, dataInicial = null, modelo 
             )}
           </>
         )}
-        <div className="tela-formulario__campo">
+        {!soEsteDia && <div className="tela-formulario__campo">
           <label htmlFor="campo-repeticao">Repetir</label>
           <select id="campo-repeticao" name="repeticao" value={repeticao ?? ''} onChange={(e) => setRepeticao(e.target.value || null)}>
             <option value="">Nunca</option>
-            <option value="semanal">Toda semana</option>
-            <option value="mensal">Todo mês</option>
+            {Object.entries(REPETICOES).map(([valor, nome]) => <option key={valor} value={valor}>{nome}</option>)}
           </select>
           {edicao && atividade.repeticao && (
-            <p className="tela-formulario__aviso">Mudanças valem para todas as repetições.</p>
+            <p className="tela-formulario__aviso">Mudanças valem para todas as repetições. Para mudar um dia só, use … › Editar só este dia.</p>
           )}
-        </div>
+        </div>}
         <div className="tela-formulario__campo">
           <span className="tela-formulario__rotulo" aria-hidden="true">Cor</span>
           <div className="tela-formulario__cores" role="radiogroup" aria-label="Cor">

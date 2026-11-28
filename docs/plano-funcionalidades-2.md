@@ -40,7 +40,7 @@ Fora: **21** (o iOS não deixa salvar arquivo sem toque) e **23** (o Safari do i
 - **CSV:** separador `;`, valor `1234,56`, BOM UTF-8 (abre direto no Excel/Numbers pt-BR). Exporta o período e o filtro do Relatório.
 - **Nota segura:** `tipo: 'nota'` só tem título e notas. Não entra em senha fraca nem repetida.
 - **Desfazer:** a faixa "Atividade excluída · Desfazer" fica 5 s na tela. Desfazer volta o registro com `deleted_at: null`. As senhas já têm Apagadas, então ficam fora.
-- **Lembrete de backup:** a faixa aparece em Hoje quando o backup tem mais de 30 dias (ou nunca foi feito) e já existe algum dado. Tocar abre Ajustes.
+- **Lembrete de backup:** a faixa em Hoje foi retirada depois (2026-11-24, a pedido da usuária); o aviso fica só em Ajustes.
 
 ## Execução
 
