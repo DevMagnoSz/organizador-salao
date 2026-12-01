@@ -19,7 +19,7 @@ const OPCOES_PARCELAS = Array.from({ length: 23 }, (_, i) => i + 2);
 // `modelo` (Duplicar) preenche como novo, com a data de hoje.
 // aoSalvar, aoSalvarParcelado e aoExcluir podem lançar Error com .message.
 export function TelaFormularioGasto({
-  gasto, modelo = null, categoriaInicial = null, categorias, gastos = [], agora, aoSalvar, aoSalvarParcelado, aoDuplicar, aoExcluir, aoCancelar,
+  gasto, modelo = null, categoriaInicial = null, fixoInicial = false, categorias, gastos = [], agora, aoSalvar, aoSalvarParcelado, aoDuplicar, aoExcluir, aoCancelar,
 }) {
   const edicao = gasto !== null;
   const origem = gasto ?? modelo;
@@ -29,7 +29,7 @@ export function TelaFormularioGasto({
   const [forma, setForma] = useState(origem?.forma_pagamento ?? 'credito');
   const [categoriaId, setCategoriaId] = useState(origem?.categoria_id ?? categoriaInicial ?? '');
   const [notas, setNotas] = useState(origem?.notas ?? '');
-  const [fixo, setFixo] = useState(Boolean(gasto?.fixo_id));
+  const [fixo, setFixo] = useState(Boolean(gasto?.fixo_id) || fixoInicial);
   const [parcelas, setParcelas] = useState(1);
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -105,7 +105,7 @@ export function TelaFormularioGasto({
     <form className="formulario-senha" onSubmit={enviar} noValidate>
       <header className="formulario-senha__barra">
         <button type="button" className="formulario-senha__botao-barra" onClick={aoCancelar}>Cancelar</button>
-        <h1 className="formulario-senha__titulo">{edicao ? 'Editar gasto' : 'Novo gasto'}</h1>
+        <h1 className="formulario-senha__titulo">{edicao ? 'Editar gasto' : fixoInicial ? 'Novo gasto fixo' : 'Novo gasto'}</h1>
         <button type="submit" className="formulario-senha__botao-barra formulario-senha__botao-barra--salvar" disabled={enviando}>
           {enviando ? 'Salvando…' : 'Salvar'}
         </button>

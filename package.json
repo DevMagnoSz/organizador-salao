@@ -9,7 +9,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "massa": "node scripts/gerar-massa.mjs"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.0",

@@ -5,3 +5,4 @@ data/
 .venv/
 .claude/settings.local.json
 .claude/worktrees/
+massa-de-dados.json

@@ -1,0 +1,55 @@
+.fixos__linha { display: flex; align-items: center; }
+
+.fixos__abrir {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 4px 8px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: var(--texto);
+  color: var(--ink);
+  transition: transform var(--transicao-toque);
+}
+.fixos__abrir:active { transform: scale(.98); }
+
+/* Dia do mês num quadrado, como a folhinha do calendário. */
+.fixos__dia {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fixos__textos { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.fixos__titulo,
+.fixos__secundario { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fixos__titulo { font-weight: 500; }
+.fixos__secundario { font: var(--texto-meta); color: var(--muted); }
+.fixos__secundario:empty { display: none; }
+.fixos__valor { flex: none; font-weight: 600; }
+
+.fixos__remover {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--alvo-toque);
+  height: var(--alvo-toque);
+  margin-right: 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  transition: transform var(--transicao-toque);
+}
+.fixos__remover:active { transform: scale(.98); color: var(--danger); }
+

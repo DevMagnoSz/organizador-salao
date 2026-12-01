@@ -60,7 +60,7 @@ function Fatura({ gastos, agora, diaFechamento, aoMudarFechamento }) {
 // Grade: Todos, um cartão por categoria e "Sem categoria" (só se houver gasto assim no mês).
 export function TelaInicioFinancas({
   gastos, categorias, carregado, erro, mes, agora, diaFechamento = null, aoMudarFechamento,
-  fixosPendentes = [], aoLancarFixos,
+  fixosPendentes = [], aoLancarFixos, totalFixos = 0, quantidadeFixosAtivos = 0, aoAbrirFixos,
   aoMudarMes, aoAbrirCategoria, aoAbrirRelatorio, aoTentarDeNovo,
 }) {
   const [enviandoFixos, setEnviandoFixos] = useState(false);
@@ -123,7 +123,7 @@ export function TelaInicioFinancas({
             {quantidadeFixos > 0 && (
               <>
                 <button type="button" className="inicio-financas__fixos" disabled={enviandoFixos} onClick={lancarFixos}>
-                  {`Lançar ${quantidadeFixos} ${quantidadeFixos === 1 ? 'gasto fixo' : 'gastos fixos'} de ${nomeAnterior}`}
+                  {`Lançar ${quantidadeFixos} ${quantidadeFixos === 1 ? 'gasto fixo' : 'gastos fixos'}`}
                 </button>
                 {erroFixos && <p role="alert" className="inicio-financas__alerta">{erroFixos}</p>}
               </>
@@ -143,6 +143,16 @@ export function TelaInicioFinancas({
                   aoAbrir={() => aoAbrirCategoria(SEM_CATEGORIA)} />
               )}
             </div>
+
+            <button type="button" className="inicio-financas__cartao-fixos" onClick={aoAbrirFixos}>
+              <span>
+                <span className="inicio-financas__nome">Gastos fixos</span>
+                <span className="inicio-financas__meta">
+                  {quantidadeFixosAtivos > 0 ? `${quantidadeFixosAtivos} por mês · ${formatarValor(totalFixos)}` : 'Aluguel, assinaturas… lançados com um toque'}
+                </span>
+              </span>
+              <span aria-hidden="true" className="inicio-financas__seta">›</span>
+            </button>
 
             <Fatura gastos={gastos} agora={agora} diaFechamento={diaFechamento} aoMudarFechamento={aoMudarFechamento} />
 
