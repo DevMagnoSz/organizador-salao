@@ -1,0 +1,4 @@
+/* Folgas e bloqueios: uma seção por assunto, com a lista embaixo do formulário. */
+.folgas__secao { display: grid; gap: 12px; }
+.folgas__secao + .folgas__secao { margin-top: 32px; }
+.folgas__horas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
