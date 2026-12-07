@@ -9,23 +9,23 @@ Escolha **uma** das opções e não troque depois: cada endereço tem um banco d
 | Repositório privado grátis | não | sim |
 | Publica sozinho a cada push | sim (workflow já pronto) | sim (configurado no painel) |
 | Publicar sem repositório | não | sim (`wrangler`) |
-| Endereço | `<usuario>.github.io/organizador-salao/` | `<projeto>.pages.dev` |
+| Endereço | `<usuario>.github.io/<repositorio>/` | `<projeto>.pages.dev` |
 
 O build usa caminhos relativos, então funciona igual nas duas.
 
 ## Opção A — GitHub Pages
 
-1. **Crie o repositório** no GitHub (ex.: `organizador-salao`), **público** e vazio.
+1. **Crie o repositório** no GitHub (ex.: `agenda-do-salao`), **público** e vazio.
    - O GitHub Pages gratuito só funciona com repositório público. Os dados não vão para lá, mas o código vai, incluindo os textos do app.
 2. **Envie o código:**
    ```
-   git remote add origin https://github.com/<seu-usuario>/organizador-salao.git
+   git remote add origin https://github.com/<seu-usuario>/<repositorio>.git
    git push -u origin main
    ```
 3. No GitHub: **Settings → Pages → Source → GitHub Actions**.
 4. Na aba **Actions**, o workflow **Publicar** (`.github/workflows/publicar.yml`) roda os testes, faz o build e publica.
    - Se a primeira execução falhou por ter rodado antes do passo 3, use **Run workflow**.
-   - Endereço: `https://<seu-usuario>.github.io/organizador-salao/`.
+   - Endereço: `https://<seu-usuario>.github.io/<repositorio>/`.
 5. **Atualizar:** `git push` na `main` publica sozinho.
 
 ## Opção B — Cloudflare Pages
@@ -49,7 +49,7 @@ Do computador, com uma conta na Cloudflare:
 
 ```
 npm run build
-npx wrangler pages deploy web/dist --project-name organizador-salao
+npx wrangler pages deploy web/dist --project-name <nome-do-projeto>
 ```
 
 Na primeira vez, o comando abre o navegador para fazer login. Para atualizar, rode os dois comandos de novo.
@@ -61,9 +61,9 @@ Na primeira vez, o comando abre o navegador para fazer login. Para atualizar, ro
 1. Abra o endereço publicado no **Safari** (precisa ser o Safari).
 2. Toque em **Compartilhar** (o quadrado com a seta para cima, na barra de baixo).
 3. Role a lista e toque em **Adicionar à Tela de Início**.
-4. Confira o nome ("Agenda") e toque em **Adicionar**. O ícone aparece na Tela de Início.
+4. Confira o nome ("Agenda", nome curto do app; o nome completo é "Agenda do salão") e toque em **Adicionar**. O ícone aparece na Tela de Início.
 5. Abra o app **sempre pelo ícone**: ele abre em tela cheia e funciona sem internet.
-6. Logo no início: **Ajustes → Fazer backup → Salvar → "Salvar em Arquivos"**, de preferência no iCloud Drive.
+6. Logo no início: **Ajustes → Backup → Fazer backup**, defina a frase-senha e toque em **Salvar → "Salvar em Arquivos"**, de preferência no iCloud Drive.
 
 ## Como chegam as atualizações
 
@@ -88,9 +88,24 @@ O arquivo de backup funciona nos dois: dá para fazer backup num aparelho e rest
 - **Apagar o ícone apaga os dados.** Trocar de iPhone também, se não houver backup. Ajustes avisa quando faz mais de 30 dias sem backup.
 - **A frase-senha do backup não tem recuperação.** Sem ela, o arquivo não abre.
 
+## Massa de testes
+
+Uma massa de dados fictícios (clientes, serviços, pacotes, atendimentos e gastos) para testar o app sem usar os dados reais.
+
+1. No computador, na raiz do projeto:
+   ```
+   npm run massa
+   ```
+   Gera `massa-de-dados.json` (backup criptografado, frase-senha `massa-de-testes`). As datas são relativas a hoje, então a massa fica sempre atual. Outros nomes: `node scripts/gerar-massa.mjs <arquivo> <frase>`.
+2. Passe o arquivo para o iPhone (AirDrop ou iCloud Drive).
+3. No app: **Ajustes → Backup → Restaurar backup**, escolha o arquivo, digite `massa-de-testes` e toque em **Restaurar** e depois em **Confirmar**.
+
+> **Atenção:** restaurar substitui tudo o que está no aparelho. Para testar com a massa, use um aparelho de teste ou faça um backup dos dados reais antes.
+
 ## Testar no computador
 
 ```
 npm test
 npm run build && npm run preview
+npm run massa
 ```

@@ -1,77 +1,75 @@
-# Plano: app 100% local (sem servidor)
+# Arquitetura: app 100% local
 
-Status: **concluído (2026-11-16).** O app é 100% local; o servidor foi removido. Fases 1–4 e 6 feitas; a 5 (Atalho) foi descartada pela decisão 1. O código antigo do servidor está no histórico do git (antes deste commit).
+O **Agenda do salão** é a agenda de uma manicure (uma profissional, um usuário). Roda como PWA instalado na tela de início do iPhone.
+Os dados ficam só no aparelho, no IndexedDB. Não há servidor de aplicação: um host estático com HTTPS (GitHub Pages) só entrega os arquivos para instalar e atualizar.
 
-## Objetivo
+Para as funcionalidades, ver [funcionalidades.md](funcionalidades.md). Para instalar, ver [publicar-no-iphone.md](publicar-no-iphone.md).
 
-O app passa a rodar só no iPhone, como PWA instalado na tela de início. Os dados ficam no IndexedDB do aparelho.
-Não há servidor de aplicação: um host estático com HTTPS (GitHub Pages ou Cloudflare Pages) só entrega os arquivos para instalar e atualizar.
+## Decisões
 
-## Ponto de partida
+1. **Sem login e sem notificações.** A proteção é o bloqueio do iPhone. Não há lembretes automáticos; o lembrete à cliente sai pelo WhatsApp, com um toque.
+2. **IndexedDB nativo** em vez de Dexie, para baixar e carregar menos JS.
+3. **Carimbos em UTC** (`updated_at`, ISO 8601). Dia do atendimento e dia do gasto são `AAAA-MM-DD` no calendário local; horário é minutos desde 00:00.
+4. **Backup comprimido e criptografado.** O arquivo `.json` passa por gzip (`CompressionStream`) e AES-GCM, com chave PBKDF2 (600 000 iterações, SHA-256) da frase-senha. Sal e IV vão no próprio arquivo. Código em `web/src/dominio/backup.js`.
+5. **Restaurar substitui tudo.** Um aparelho só, sem mesclar, com confirmação de segundo toque.
+6. **Service worker só guarda o app.** Nenhum dado de cliente ou gasto passa por ele.
+7. **Sem biblioteca de componentes.** CSS puro com variáveis (`web/src/estilos/tokens.css`).
 
-- `web/src/servicos/api.js` é o único ponto que fala com o servidor. Os hooks (`useAtividades`, `useSenhas`) só chamam funções dele.
-  Por isso, a migração consiste em **trocar a implementação desse ponto**, mantendo as mesmas assinaturas. Telas e hooks quase não mudam.
-- O Dexie ainda não foi implementado: hoje a UI lê direto da API.
-- O `IconeCredencial` busca os ícones em `/api/icones/:dominio`, que depende do servidor.
+## Dados no aparelho
 
-## Decisões (tomadas)
+`web/src/servicos/bancoLocal.js` tem uma tabela por tipo de registro, com chave `id`:
 
-1. **Lembretes:** o campo `lembrar_em` sai do formulário e da interface. A fase 5 (Atalho do iOS) não será feita.
-2. **Trava do app:** só o bloqueio do iPhone, sem tela de login nem PIN.
-3. **Dados atuais:** o app local começa vazio, sem migrar do SQLite.
-4. **Memória mínima:** IndexedDB nativo em vez do Dexie (menos JS baixado e carregado); cada aba só lê suas tabelas quando é aberta (como hoje); o backup é comprimido com gzip (`CompressionStream`) antes de cifrar; o service worker guarda só o app.
-5. **Restaurar backup substitui tudo** (um aparelho só, sem mescla), com confirmação.
+| Tabela | Conteúdo |
+|---|---|
+| `clientes` | Clientes |
+| `servicos` | Serviços (nome, duração, preço) |
+| `pacotes` | Modelos de pacote |
+| `pacotes_clientes` | Vendas de pacote (cópia do pacote no dia da venda) |
+| `agendamentos` | Atendimentos, com os itens copiados no momento |
+| `bloqueios` | Trechos de um dia fechados |
+| `folgas` | Dias inteiros fechados (id = o dia) |
+| `configuracoes` | Horário de atendimento (id `expediente`) |
+| `gastos` | Gastos do salão |
+| `categorias_gastos` | Categorias e subcategorias de gastos |
 
-## Fases
+Exclusão de cliente, serviço, pacote e gasto é lógica (`deleted_at`). Atendimento não se apaga: cancelado fica no histórico.
+A regra de integridade fica em `web/src/servicos/api.js`, o único ponto que lê e grava dados. As telas e os hooks só chamam esse arquivo.
 
-### 1. Banco local
-- ✅ `web/src/servicos/bancoLocal.js`: tabelas `atividades`, `senhas`, `grupos_senhas`, `gastos`, `categorias_gastos`.
-- Regras de banco que hoje o SQLite garante passam para o front: nome de grupo único, `ON DELETE SET NULL` (grupo → senhas, categoria → gastos), `ON DELETE CASCADE` (categoria → subcategorias), dentro de `transacao()`.
-- Reescrever `api.js` (renomear para `repositorio.js` se o nome confundir) mantendo as funções `listarAtividades`, `salvarAtividade`, `excluirAtividade`, `listarSenhas`, `salvarSenha` e `apagarSenha`, agora lendo e gravando no Dexie.
-- Mover para o front as regras que hoje vivem no servidor:
-  - validação de `ValidadorAtividade` e `ValidadorSenha`, em `dominio/`, com os testes migrados;
-  - exclusão lógica (`deleted_at`);
-  - limpeza de Apagadas com mais de 30 dias, feita ao abrir o app.
-- Remover login e sair: `TelaLogin`, a situação `precisaLogin` e o botão Sair em Ajustes.
-- Aceite: criar, editar e excluir funcionam com o modo avião ligado; `node --test` passa.
+Saldo de pacote e receita não são gravados: são calculados a partir dos atendimentos e das vendas.
 
-### 2. Armazenamento persistente
-- Ao iniciar, chamar `navigator.storage.persist()`. Se `navigator.storage.persisted()` retornar `false`, mostrar um aviso discreto em Ajustes.
-- Aceite: Ajustes mostra "Armazenamento: protegido" ou o aviso.
+## Backup
 
-### 3. Exportar / Importar (backup)
-- Em Ajustes, **Exportar** gera um arquivo `.json` com atividades e senhas, salvo pela folha de compartilhamento do iOS (`navigator.share` com `File`, com download como alternativa). O destino é o Arquivos ou o iCloud Drive.
-- **O arquivo contém senhas, então é obrigatório criptografar:** a usuária digita uma frase-senha na hora de exportar. Usar WebCrypto: PBKDF2 (≥ 600 000 iterações, SHA-256) para derivar a chave e AES-GCM para cifrar. Sal e IV aleatórios vão no próprio arquivo.
-- **Importar** abre o arquivo, pede a frase-senha e, após confirmação, substitui tudo (`substituirTudo`).
-- ✅ Criptografia pronta em `dominio/backup.js` (gzip + AES-GCM, PBKDF2 600 000).
-- Mostrar a data do último backup e um lembrete na tela Ajustes se passar de 30 dias.
+- Em **Ajustes → Backup**, exportar gera o arquivo `.json` criptografado e abre a folha de compartilhamento do iOS (Arquivos ou iCloud Drive).
+- A frase-senha (mínimo de 8 caracteres) é digitada duas vezes e não tem recuperação.
+- Restaurar lê o arquivo, pede a frase-senha e substitui todas as tabelas.
+- A data do último backup fica em `localStorage`. Ajustes alerta após 30 dias sem backup.
+- `navigator.storage.persist()` é pedido ao iOS para o armazenamento não ser apagado sem aviso.
 
+## Publicação
 
-### 4. Ícones dos sites
-- Trocar `/api/icones/:dominio` por `https://<dominio>/apple-touch-icon.png`, com `/favicon.ico` como alternativa. O ícone continua vindo do próprio site, nunca de um serviço de terceiros.
-- Cache no service worker (runtime, por domínio) para os ícones aparecerem offline.
-- Sem ícone: inicial do nome, como hoje.
-
-### 5. Lembretes via Atalho do iOS (opcional, se a decisão 1 for "c")
-- Publicar um Atalho "Organizador: lembrete" que recebe um texto (`titulo|data ISO`) e cria um item no app Lembretes.
-- Ao salvar uma atividade com `lembrar_em`, o app abre `shortcuts://run-shortcut?name=...&input=text&text=...`.
-- Limitação conhecida: editar ou excluir a atividade não altera o lembrete criado. Avisar isso no formulário.
-- Validar no iPhone antes de investir: medir se a troca de app incomoda.
-
-### 6. Remover o servidor e publicar
-- Apagar `server/` e as dependências `express` e `web-push`. Ajustar os scripts do `package.json` para `vite` e `vite build`.
-- Revisar o `web/sw.js`: tirar push e exceções da API; manter o precache do app.
-- Deploy estático (GitHub Pages ou Cloudflare Pages) com HTTPS.
-- Instalação: abrir a URL no Safari e usar Compartilhar → Adicionar à Tela de Início. **Fazer um backup antes de qualquer troca de domínio**: cada domínio tem um IndexedDB separado, então os dados não migram sozinhos.
+- Build estático com Vite (`npm run build`, saída em `web/dist`). `base: './'`, então funciona em qualquer subpasta.
+- O workflow `.github/workflows/publicar.yml` roda `npm test`, faz o build e publica no GitHub Pages a cada push na `main`.
+- O PWA usa `vite-plugin-pwa` em modo `injectManifest`, com o service worker próprio em `web/sw.js`.
+- Nova versão: o service worker baixa e espera; o topo mostra "Nova versão disponível." com Atualizar (`web/src/hooks/useAtualizacao.js`).
 
 ## Limites aceitos
 
 - Sem sincronização entre aparelhos.
-- Apagar o app ou trocar de iPhone sem backup perde os dados. O Exportar existe para isso.
-- Sem notificações nativas (exceto pelo Atalho da fase 5).
+- Apagar o app ou trocar de iPhone sem backup perde os dados.
+- Sem notificações nativas.
+- Trocar o endereço publicado cria outro banco de dados no aparelho. Faça backup antes.
+- `listar()` lê a tabela inteira. Com dezenas de milhares de registros, vale usar índice e cursor.
 
-## Ordem e delegação
+## Fora do escopo por enquanto
 
-As fases 1 → 2 → 3 rodam em sequência e tocam regras centrais, então ficam com o orquestrador.
-As fases 4 e 5 são independentes e podem ir para o `executor` em worktree.
-A fase 6 vem por último, depois de validar o app no iPhone.
+Mais de uma profissional, agendamento pela própria cliente (página pública), lembrete automático.
+
+## Testar
+
+```
+npm test
+npm run build && npm run preview
+npm run massa
+```
+
+Os testes são `node:test`, só para a lógica em `web/src/dominio/*.test.js`.
