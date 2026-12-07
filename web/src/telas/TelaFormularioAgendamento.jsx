@@ -1,4 +1,259 @@
-// Esboço: substituído pela tela de verdade (ver a spec da tarefa).
-export function TelaFormularioAgendamento({ agendamento, inicial, clientes, servicos, vendas, dados, agora, aoSalvar, aoCriarCliente, aoCancelar }) {
-  return <main className="tela"><h1 className="tela__titulo">Agendamento</h1></main>;
+import { useEffect, useRef, useState } from 'react';
+import { TEXTO_MOTIVO, eFolga, formatarDuracao, formatarMinutos, motivoOcupado, paraMinutos, sugerirHorarios } from '../dominio/horarios.js';
+import { montarItens, somarDuracao, somarPreco } from '../dominio/pacotes.js';
+import { formatarValor, hojeLocal, rotuloDia } from '../dominio/financas.js';
+import '../estilos/formulario.css';
+import './TelaFormularioAgendamento.css';
+
+const NOVA = '__nova';
+
+function Campo({ id, rotulo, children }) {
+  return (
+    <div className="formulario__campo">
+      <label htmlFor={id}>{rotulo}</label>
+      {children}
+    </div>
+  );
+}
+
+// agendamento = null cria um novo (preenchido por `inicial`); senão remarca/edita.
+// aoSalvar e aoCriarCliente podem lançar Error com .message.
+export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes, servicos, vendas, dados, agora, aoSalvar, aoCriarCliente, aoCancelar }) {
+  const edicao = agendamento !== null;
+  const hoje = hojeLocal(agora);
+  const minutoAtual = agora.getHours() * 60 + agora.getMinutes();
+
+  const [clienteId, setClienteId] = useState(agendamento?.cliente_id ?? inicial.cliente_id ?? '');
+  const [nomeNova, setNomeNova] = useState('');
+  const [telefoneNova, setTelefoneNova] = useState('');
+  const [escolhidos, setEscolhidos] = useState(
+    () => (edicao ? agendamento.itens.map((i) => i.servico_id) : servicos.some((s) => s.id === inicial.servico_id) ? [inicial.servico_id] : []),
+  );
+  const [data, setData] = useState(agendamento?.data ?? inicial.data ?? hoje);
+  // Em edição, os itens originais valem até a usuária mexer em cliente, serviços ou dia.
+  const [mexeu, setMexeu] = useState(false);
+  const [duracaoManual, setDuracaoManual] = useState(edicao && agendamento.duracao_min !== somarDuracao(agendamento.itens));
+  const [duracaoTexto, setDuracaoTexto] = useState(edicao ? String(agendamento.duracao_min) : '');
+  const [inicio, setInicio] = useState(agendamento?.inicio_min ?? inicial.inicio_min ?? null);
+  const [encaixe, setEncaixe] = useState(agendamento?.encaixe === true);
+  const [observacoes, setObservacoes] = useState(agendamento?.observacoes ?? '');
+  const [erro, setErro] = useState('');
+  const [enviando, setEnviando] = useState(false);
+
+  const mostrarNova = clientes.length === 0 || clienteId === NOVA;
+  const escolhidosCompletos = escolhidos.map((id) => servicos.find((s) => s.id === id)).filter(Boolean);
+  const vendasDaCliente = vendas.filter((v) => v.cliente_id === clienteId);
+  const itens = edicao && !mexeu
+    ? agendamento.itens
+    : montarItens(escolhidosCompletos, vendasDaCliente, dados.agendamentos, data, agendamento?.id);
+  const soma = somarDuracao(itens);
+  const duracaoCampo = duracaoManual ? duracaoTexto : soma ? String(soma) : '';
+  const duracao = Number(duracaoCampo);
+  const duracaoValida = duracaoCampo !== '' && Number.isInteger(duracao) && duracao >= 5 && duracao <= 720 && (!duracaoManual || duracao % 5 === 0);
+
+  const listaServicos = servicos.filter((s) => s.ativo !== false || escolhidos.includes(s.id));
+  const ignorarId = agendamento?.id ?? null;
+  const sugestoes = data && duracaoValida
+    ? sugerirHorarios(data, duracao, dados, { naoAntesDe: data === hoje ? minutoAtual : 0, ignorarId })
+    : [];
+  const ocupado = inicio !== null && data && duracaoValida ? motivoOcupado(data, inicio, duracao, dados, ignorarId) : null;
+  const clienteConflito = ocupado?.agendamento && clientes.find((c) => c.id === ocupado.agendamento.cliente_id);
+  const passaDaMeiaNoite = inicio !== null && duracaoValida && inicio + duracao > 24 * 60;
+
+  // Mudou dia, duração ou serviços: o horário escolhido só continua se ainda estiver livre.
+  const primeira = useRef(true);
+  useEffect(() => {
+    if (primeira.current) { primeira.current = false; return; }
+    if (inicio !== null && data && duracaoValida && motivoOcupado(data, inicio, duracao, dados, ignorarId)) {
+      setInicio(null);
+      setEncaixe(false);
+    }
+  }, [data, duracao, duracaoValida, escolhidos.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function alternarServico(id) {
+    setMexeu(true);
+    setEscolhidos((atual) => (atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id]));
+  }
+
+  function escolherHorario(minutos) {
+    setInicio(minutos);
+    setEncaixe(false);
+  }
+
+  async function cadastrarCliente() {
+    setErro('');
+    setEnviando(true);
+    try {
+      const id = crypto.randomUUID();
+      await aoCriarCliente({ id, nome: nomeNova.trim(), telefone: telefoneNova.trim() });
+      setMexeu(true);
+      setClienteId(id);
+      setNomeNova('');
+      setTelefoneNova('');
+    } catch (falha) {
+      setErro(falha.message);
+    }
+    setEnviando(false);
+  }
+
+  async function enviar(evento) {
+    evento.preventDefault();
+    if (!clienteId || clienteId === NOVA) return setErro('Escolha a cliente.');
+    if (itens.length === 0) return setErro('Escolha ao menos um serviço.');
+    if (!data) return setErro('Informe o dia.');
+    if (!duracaoValida) return setErro('Duração entre 5 min e 12 h, de 5 em 5 minutos.');
+    if (inicio === null) return setErro('Escolha o horário.');
+    if (passaDaMeiaNoite) return setErro('O atendimento precisa terminar até 24:00.');
+    if (ocupado && !encaixe) return setErro('Marque "Encaixar mesmo assim" para usar esse horário.');
+    setErro('');
+    setEnviando(true);
+    try {
+      await aoSalvar({
+        ...agendamento,
+        id: agendamento?.id ?? crypto.randomUUID(),
+        cliente_id: clienteId,
+        data,
+        inicio_min: inicio,
+        duracao_min: duracao,
+        itens,
+        status: agendamento?.status ?? 'agendado',
+        encaixe: Boolean(ocupado),
+        observacoes: observacoes.trim(),
+      });
+    } catch (falha) {
+      setErro(falha.message);
+      setEnviando(false);
+    }
+  }
+
+  const recomendadas = sugestoes.filter((s) => s.recomendado);
+  const outras = sugestoes.filter((s) => !s.recomendado);
+  const chip = (s, grande) => (
+    <button key={s.inicio} type="button" className={`chip${grande ? ' chip--grande' : ''}`} aria-pressed={inicio === s.inicio}
+      onClick={() => escolherHorario(s.inicio)}>
+      {formatarMinutos(s.inicio)}
+    </button>
+  );
+
+  return (
+    <form className="formulario" onSubmit={enviar} noValidate>
+      <header className="formulario__barra">
+        <button type="button" className="formulario__botao-barra" onClick={aoCancelar}>Cancelar</button>
+        <h1 className="formulario__titulo">{edicao ? 'Remarcar' : 'Novo horário'}</h1>
+        <button type="submit" className="formulario__botao-barra formulario__botao-barra--salvar" disabled={enviando || Boolean(ocupado && !encaixe)}>
+          {enviando ? 'Salvando…' : 'Salvar'}
+        </button>
+      </header>
+
+      <div className="formulario__campos">
+        {erro && <p role="alert" className="formulario__erro">{erro}</p>}
+
+        {clientes.length > 0 && (
+          <Campo id="campo-cliente" rotulo="Cliente">
+            <select id="campo-cliente" name="cliente_id" value={clienteId}
+              onChange={(e) => { setMexeu(true); setClienteId(e.target.value); }}>
+              <option value="">Escolha a cliente</option>
+              {clientes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+              <option value={NOVA}>＋ Nova cliente</option>
+            </select>
+          </Campo>
+        )}
+        {mostrarNova && (
+          <div className="agendamento__nova">
+            <Campo id="campo-nome-nova" rotulo="Nome da cliente">
+              <input id="campo-nome-nova" type="text" autoComplete="off" maxLength={80} value={nomeNova} onChange={(e) => setNomeNova(e.target.value)} />
+            </Campo>
+            <Campo id="campo-telefone-nova" rotulo="Telefone (opcional)">
+              <input id="campo-telefone-nova" type="tel" inputMode="tel" autoComplete="off" value={telefoneNova} onChange={(e) => setTelefoneNova(e.target.value)} />
+            </Campo>
+            <button type="button" className="botao-secundario" disabled={enviando || !nomeNova.trim()} onClick={cadastrarCliente}>Cadastrar</button>
+          </div>
+        )}
+
+        <fieldset className="agendamento__servicos">
+          <legend>Serviços</legend>
+          {listaServicos.length === 0 && <p className="ajuda">Nenhum serviço cadastrado. Cadastre em Ajustes.</p>}
+          {listaServicos.map((s) => {
+            const item = itens.find((i) => i.servico_id === s.id);
+            const venda = item?.pacote_cliente_id && vendas.find((v) => v.id === item.pacote_cliente_id);
+            return (
+              <label key={s.id} className="agendamento__servico">
+                <input type="checkbox" checked={escolhidos.includes(s.id)} onChange={() => alternarServico(s.id)} />
+                <span className="agendamento__servico-nome">
+                  {s.nome}
+                  <small>{formatarDuracao(s.duracao_min)}</small>
+                </span>
+                <span className="numero agendamento__servico-preco">
+                  {venda ? `pacote “${venda.nome}”` : formatarValor(s.preco_centavos)}
+                </span>
+              </label>
+            );
+          })}
+          {itens.length > 0 && (
+            <p className="agendamento__total numero">Total: {formatarDuracao(soma)} · {formatarValor(somarPreco(itens))}</p>
+          )}
+        </fieldset>
+
+        <Campo id="campo-duracao" rotulo="Duração (min)">
+          <input id="campo-duracao" name="duracao" type="number" inputMode="numeric" step="5" min="5" max="720"
+            value={duracaoCampo} onChange={(e) => { setDuracaoManual(true); setDuracaoTexto(e.target.value); }} />
+        </Campo>
+        {duracaoManual && (
+          <button type="button" className="botao-texto agendamento__usar-soma" onClick={() => setDuracaoManual(false)}>Usar soma dos serviços</button>
+        )}
+
+        <Campo id="campo-dia" rotulo="Dia">
+          <div className="agendamento__dia">
+            <input id="campo-dia" name="data" type="date" value={data} onChange={(e) => { setMexeu(true); setData(e.target.value); }} />
+            {data && (
+              <span className="agendamento__dia-rotulo">
+                {rotuloDia(data, hoje)}
+                {eFolga(data, dados) && ' · Folga'}
+              </span>
+            )}
+          </div>
+        </Campo>
+
+        <section className="agendamento__horarios" aria-labelledby="titulo-horario">
+          <h2 id="titulo-horario" className="rotulo-grupo">Horário</h2>
+          {!duracaoValida && <p className="ajuda">Informe a duração para ver os horários.</p>}
+          {duracaoValida && sugestoes.length === 0 && (
+            <p className="ajuda">Nenhum horário livre para {formatarDuracao(duracao)} neste dia.</p>
+          )}
+          {recomendadas.length > 0 && <div className="agendamento__chips" role="group" aria-label="Horários recomendados">{recomendadas.map((s) => chip(s, true))}</div>}
+          {outras.length > 0 && (
+            <>
+              <h3 className="rotulo-grupo">Outros horários</h3>
+              <div className="agendamento__chips agendamento__chips--pequenos" role="group" aria-label="Outros horários">{outras.map((s) => chip(s, false))}</div>
+            </>
+          )}
+          {inicio !== null && duracaoValida && (
+            <p className="agendamento__fim numero">{formatarMinutos(inicio)} – {formatarMinutos(inicio + duracao)}</p>
+          )}
+        </section>
+
+        <Campo id="campo-outro-horario" rotulo="Outro horário">
+          <input id="campo-outro-horario" name="inicio" type="time" step="300" value={inicio === null ? '' : formatarMinutos(inicio)}
+            onChange={(e) => escolherHorario(paraMinutos(e.target.value))} />
+        </Campo>
+        {passaDaMeiaNoite && <p className="formulario__erro">O atendimento precisa terminar até 24:00.</p>}
+        {ocupado && !passaDaMeiaNoite && (
+          <div className="agendamento__encaixe">
+            <p className="formulario__erro">
+              {TEXTO_MOTIVO[ocupado.motivo]}
+              {clienteConflito && ` (${clienteConflito.nome})`}
+            </p>
+            <label className="agendamento__servico">
+              <input type="checkbox" checked={encaixe} onChange={(e) => setEncaixe(e.target.checked)} />
+              <span className="agendamento__servico-nome">Encaixar mesmo assim</span>
+            </label>
+          </div>
+        )}
+
+        <Campo id="campo-observacoes" rotulo="Observações (opcional)">
+          <textarea id="campo-observacoes" name="observacoes" rows={3} maxLength={1000} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} />
+        </Campo>
+      </div>
+    </form>
+  );
 }
