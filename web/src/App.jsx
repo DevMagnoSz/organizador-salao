@@ -17,6 +17,7 @@ import { TelaFormularioAgendamento } from './telas/TelaFormularioAgendamento.jsx
 import { TelaDetalheAgendamento } from './telas/TelaDetalheAgendamento.jsx';
 import { FluxoClientes } from './telas/clientes/FluxoClientes.jsx';
 import { FluxoFinancas } from './telas/financas/FluxoFinancas.jsx';
+import { TelaReceita } from './telas/financas/TelaReceita.jsx';
 import { FluxoAjustes } from './telas/ajustes/FluxoAjustes.jsx';
 import './App.css';
 
@@ -29,6 +30,7 @@ export default function App() {
   const atualizacao = useAtualizacao();
   const agora = useAgora();
   const [aba, setAba] = useState('hoje');
+  const [visaoFinancas, setVisaoFinancas] = useState('receita'); // Finanças abre na receita
   const [diaSelecionado, setDiaSelecionado] = useState(() => hojeLocal());
   // Formulário de agendamento: null = fechado; { agendamento (null = novo), inicial: { data, inicio_min, servico_id, cliente_id } }
   const [formulario, setFormulario] = useState(null);
@@ -138,8 +140,18 @@ export default function App() {
             aoNovoAgendamento={(clienteId) => novoAgendamento({ cliente_id: clienteId, data: hojeLocal(agora) })}
           />
         )}
-        {aba === 'financas' && (
+        {aba === 'financas' && visaoFinancas === 'receita' && (
+          <TelaReceita
+            agendamentos={salao.agendamentos}
+            vendas={salao.vendas}
+            clientePorId={salao.clientePorId}
+            agora={agora}
+            aoVerGastos={() => setVisaoFinancas('gastos')}
+          />
+        )}
+        {aba === 'financas' && visaoFinancas === 'gastos' && (
           <FluxoFinancas
+            aoVerReceita={() => setVisaoFinancas('receita')}
             gastos={financas.gastos}
             categorias={financas.categorias}
             carregado={financas.carregado}

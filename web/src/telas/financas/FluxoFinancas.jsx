@@ -18,7 +18,7 @@ import './FluxoFinancas.css';
 export function FluxoFinancas({
   gastos, categorias, carregado, erro, agora,
   aoSalvar, aoExcluir, aoSalvarVarios, aoExcluirParcelas, aoRestaurar, diaFechamento, aoMudarFechamento,
-  aoSalvarCategoria, aoApagarCategoria, aoTentarDeNovo,
+  aoSalvarCategoria, aoApagarCategoria, aoTentarDeNovo, aoVerReceita,
 }) {
   const [navegacao, setNavegacao] = useState(() => ({
     mes: chaveMes(hojeLocal(agora)), categoriaAberta: null, formulario: null, formularioCategoria: null, relatorio: false, fixos: false,
@@ -169,6 +169,7 @@ export function FluxoFinancas({
           aoMudarMes={(novo) => atualizar({ mes: novo })}
           aoAbrirCategoria={(id) => atualizar({ categoriaAberta: id })}
           aoAbrirRelatorio={() => atualizar({ relatorio: true })}
+          aoVerReceita={aoVerReceita}
           aoTentarDeNovo={aoTentarDeNovo}
           agora={agora}
           diaFechamento={diaFechamento}

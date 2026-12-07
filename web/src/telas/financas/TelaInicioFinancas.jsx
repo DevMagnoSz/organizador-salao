@@ -1,3 +1,4 @@
+import { Segmentos } from '../../componentes/financas/Segmentos.jsx';
 import { useState } from 'react';
 import { SEM_CATEGORIA, daCategoria, deslocarMes, formatarValor, hojeLocal, noPeriodo, nomeMes, nomeMesCurto, raizes, total } from '../../dominio/financas.js';
 import { periodoFatura, progressoOrcamento, totalFatura, variacao } from '../../dominio/resumoFinancas.js';
@@ -58,10 +59,12 @@ function Fatura({ gastos, agora, diaFechamento, aoMudarFechamento }) {
 }
 
 // Grade: Todos, um cartão por categoria e "Sem categoria" (só se houver gasto assim no mês).
+export const VISOES_FINANCAS = [{ id: 'receita', nome: 'Receita' }, { id: 'gastos', nome: 'Gastos' }];
+
 export function TelaInicioFinancas({
   gastos, categorias, carregado, erro, mes, agora, diaFechamento = null, aoMudarFechamento,
   fixosPendentes = [], aoLancarFixos, totalFixos = 0, quantidadeFixosAtivos = 0, aoAbrirFixos,
-  aoMudarMes, aoAbrirCategoria, aoAbrirRelatorio, aoTentarDeNovo,
+  aoMudarMes, aoAbrirCategoria, aoAbrirRelatorio, aoTentarDeNovo, aoVerReceita,
 }) {
   const [enviandoFixos, setEnviandoFixos] = useState(false);
   const [erroFixos, setErroFixos] = useState('');
@@ -97,6 +100,7 @@ export function TelaInicioFinancas({
     <div className="inicio-financas">
       <div className="inicio-financas__corpo">
         <h1 className="inicio-financas__titulo">Finanças</h1>
+        <Segmentos rotulo="Mostrar" opcoes={VISOES_FINANCAS} valor="gastos" aoMudar={(v) => v === 'receita' && aoVerReceita()} />
 
         {erro ? (
           <div className="inicio-financas__erro">
