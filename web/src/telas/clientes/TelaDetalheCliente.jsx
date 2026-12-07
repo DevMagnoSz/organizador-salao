@@ -8,8 +8,9 @@ import './TelaDetalheCliente.css';
 const LIMITE_HISTORICO = 20;
 const TEXTO_SITUACAO = { concluido: 'Concluído', cancelado: 'Cancelado', faltou: 'Faltou' };
 
-// 'AAAA-MM-DD' → 'dd/mm/aaaa'
-const dataBr = (dia) => dia.split('-').reverse().join('/');
+// 'AAAA-MM-DD' → 'dd/mm/aaaa' (Intl, no fuso do aparelho)
+const formatoData = new Intl.DateTimeFormat('pt-BR');
+const dataBr = (dia) => { const [a, m, d] = dia.split('-').map(Number); return formatoData.format(new Date(a, m - 1, d)); };
 
 function Agendamento({ agendamento, hoje, aoAbrir }) {
   const situacao = TEXTO_SITUACAO[agendamento.status];

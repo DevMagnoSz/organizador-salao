@@ -29,7 +29,7 @@ export function TelaListaClientes({ clientes, aoAbrirCliente, aoNovaCliente }) {
   return (
     <main className="tela">
       <h1 className="tela__titulo">Clientes</h1>
-      <input className="clientes-busca" type="search" aria-label="Buscar cliente" placeholder="Nome ou telefone"
+      <input className="clientes-busca" type="search" aria-label="Buscar cliente" placeholder="Nome ou telefone…" autoComplete="off"
         value={termo} onChange={(e) => setTermo(e.target.value)} />
       <div className="clientes-corpo">{conteudo}</div>
       <button type="button" className="botao-primario clientes-nova" onClick={aoNovaCliente}>Nova cliente</button>

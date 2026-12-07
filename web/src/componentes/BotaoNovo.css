@@ -8,8 +8,8 @@
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--accent);
+  color: var(--accent-ink);
   box-shadow: 0 6px 20px color-mix(in srgb, #000 22%, transparent);
   transition: transform var(--transicao-toque);
 }

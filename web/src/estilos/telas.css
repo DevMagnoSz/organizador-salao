@@ -6,7 +6,7 @@
   overflow-y: auto;
   padding: env(safe-area-inset-top) max(var(--margem-lateral), env(safe-area-inset-right)) var(--espaco-botao-flutuante) max(var(--margem-lateral), env(safe-area-inset-left));
 }
-.tela__titulo { padding: 8px 0 16px; font: var(--texto-titulo-tela); letter-spacing: -.01em; }
+.tela__titulo { padding: 8px 0 16px; font: var(--texto-titulo-tela); letter-spacing: -.01em; text-wrap: balance; }
 
 /* Barra de topo de subtela: ‹ Voltar à esquerda, ação à direita. */
 .tela__barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }

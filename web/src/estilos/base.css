@@ -17,6 +17,7 @@ button:not(:disabled) { cursor: pointer; }
 
 /* Inputs com 16px ou mais: o iOS não dá zoom ao focar. */
 input, textarea, select { font-size: 16px; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Campos ficam em contêineres com rolagem, que cortariam o contorno por fora. */

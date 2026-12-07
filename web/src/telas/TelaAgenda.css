@@ -1,6 +1,7 @@
-.tela-agenda__extenso { flex: 1; min-width: 0; font-weight: 600; text-transform: capitalize; }
+.tela-agenda__extenso { flex: 1; min-width: 0; font-weight: 600; }
+.tela-agenda__extenso::first-letter { text-transform: uppercase; }
 
-.semana { display: flex; align-items: center; gap: 2px; margin: 0 -8px 8px; }
+.semana { display: flex; align-items: center; gap: 0; margin: 0 -12px 8px; }
 .semana__seta, .semana__dia {
   min-width: var(--alvo-toque);
   min-height: var(--alvo-toque);
@@ -10,7 +11,7 @@
   transition: transform var(--transicao-toque);
 }
 .semana__seta { display: grid; place-items: center; flex: none; }
-.semana__dia { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; color: var(--ink); }
+.semana__dia { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; color: var(--ink); }
 .semana__seta:active, .semana__dia:active { transform: scale(.98); }
 .semana__letra { font: var(--texto-rotulo); color: var(--muted); }
 .semana__numero {

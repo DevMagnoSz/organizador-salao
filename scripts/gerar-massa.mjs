@@ -52,7 +52,7 @@ pacotes.push(validarPacote({ id: id(), nome: 'Mão e pé do mês', itens: [{ ser
 
 const clientes = ['Ana Paula Souza', 'Carla Mendes', 'Juliana Prado', 'Renata Lima', 'Fernanda Rocha', 'Bianca Torres',
   'Patrícia Gomes', 'Luciana Alves', 'Camila Duarte', 'Mariana Freitas', 'Tatiane Ribeiro', 'Débora Nunes']
-  .map((nome, i) => validarCliente({ id: id(), nome, telefone: `119${dois(80 + i)}${String(1000 + i * 37).padStart(4, '0')}${i % 10}`.slice(0, 11),
+  .map((nome, i) => validarCliente({ id: id(), nome, telefone: `119${dois(80 + i)}${String(1000 + i * 37).padStart(4, '0')}${dois(i)}`,
     observacoes: i === 1 ? 'Alergia a acetona comum — usar removedor sem acetona.' : i === 3 ? 'Prefere formato amendoado.' : '' }));
 const cliente = (primeiroNome) => clientes.find((c) => c.nome.startsWith(primeiroNome));
 
