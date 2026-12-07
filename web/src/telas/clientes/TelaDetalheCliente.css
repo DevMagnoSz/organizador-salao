@@ -1,0 +1,43 @@
+.detalhe-cliente__nome { padding: 8px 0 4px; font: var(--texto-titulo-tela); letter-spacing: -.01em; overflow-wrap: anywhere; }
+
+.detalhe-cliente__contato {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  font: var(--texto-meta);
+  color: var(--muted);
+}
+.detalhe-cliente__contato a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.detalhe-cliente__observacoes {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: var(--raio-cartao);
+  background: var(--surface-2);
+  font: var(--texto-meta);
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.detalhe-cliente__resumo { margin-top: 12px; font: var(--texto-meta); color: var(--muted); }
+.detalhe-cliente__agendar { margin-top: 16px; }
+
+.detalhe-cliente__ver-tudo {
+  display: block;
+  margin: 8px auto 0;
+}
+
+.detalhe-cliente__pacote { margin-bottom: 12px; }
+.detalhe-cliente__pacote-topo { display: flex; align-items: center; padding: 10px 16px; }
+.detalhe-cliente__pacote-topo .linha__principal { font-weight: 600; }
+.detalhe-cliente__cancelar { color: var(--danger); font-weight: 500; }
+
+.detalhe-cliente__vender { display: grid; gap: 12px; }

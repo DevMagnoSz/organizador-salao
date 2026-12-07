@@ -1,0 +1,17 @@
+.clientes-busca {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 16px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--texto);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.clientes-corpo { margin-bottom: 16px; }
+.clientes-nova { margin-top: 8px; }
