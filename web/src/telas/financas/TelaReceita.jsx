@@ -4,7 +4,7 @@ import { GraficoBarras } from '../../componentes/financas/GraficoBarras.jsx';
 import { GraficoColunas } from '../../componentes/financas/GraficoColunas.jsx';
 import { GraficoPizza } from '../../componentes/financas/GraficoPizza.jsx';
 import { formatarValor, hojeLocal } from '../../dominio/financas.js';
-import { PERIODOS, deslocarPeriodo, fatias, periodoDe, resumoReceita } from '../../dominio/receita.js';
+import { PERIODOS, deslocarPeriodo, fatias, periodoDe, periodoDeComparacao, resumoReceita } from '../../dominio/receita.js';
 import { variacao } from '../../dominio/resumoFinancas.js';
 import { VISOES_FINANCAS } from './TelaInicioFinancas.jsx';
 import './TelaReceita.css';
@@ -31,12 +31,14 @@ export function TelaReceita({ agendamentos, vendas, clientePorId, agora, aoVerGa
   }
 
   const resumo = resumoReceita(agendamentos, vendas, periodo);
-  const anterior = resumoReceita(agendamentos, vendas, deslocarPeriodo(periodo, -1));
+  const comparacao = periodoDeComparacao(periodo, hoje);
+  const anterior = resumoReceita(agendamentos, vendas, comparacao.periodo);
+  const contra = comparacao.parcial ? 'mesmo ponto do período anterior' : 'período anterior';
   const variacaoPeriodo = variacao(resumo.total, anterior.total);
   const textoVariacao = variacaoPeriodo === null ? null
-    : variacaoPeriodo > 0 ? `▲ ${variacaoPeriodo}% vs. período anterior`
-      : variacaoPeriodo < 0 ? `▼ ${Math.abs(variacaoPeriodo)}% vs. período anterior`
-        : '= vs. período anterior';
+    : variacaoPeriodo > 0 ? `▲ ${variacaoPeriodo}% vs. ${contra}`
+      : variacaoPeriodo < 0 ? `▼ ${Math.abs(variacaoPeriodo)}% vs. ${contra}`
+        : `= vs. ${contra}`;
   const vazio = resumo.total === 0 && resumo.atendimentos === 0;
   const nomeCliente = (item) => ({ ...item, nome: clientePorId.get(item.chave)?.nome ?? 'Cliente apagada' });
   const servicos = fatias(resumo.porServico.filter((s) => s.total > 0));

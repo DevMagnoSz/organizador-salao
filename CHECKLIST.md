@@ -31,9 +31,9 @@ Cada uma só mexe nos próprios arquivos; as specs completas estão na conversa 
 
 ## 4. Pendências conhecidas (depois)
 - [x] Receita: regra em `dominio/receita.js` (testes) + seletor Receita · Gastos + esboço `TelaReceita` (contrato)
-- [ ] R1 Painel de receita (`TelaReceita`, `GraficoPizza`) — branch `receita-painel`
+- [x] R1 Painel de receita (`TelaReceita`, `GraficoPizza`) — branch `receita-painel`
 - [x] R2 `docs/` atualizado para o app do salão — branch `docs-salao`
-- [ ] Revisar, merge, `npm test && npm run build`, teste no navegador (390×844), remover worktrees
+- [x] Revisar, merge, `npm test && npm run build`, teste no navegador (390×844), remover worktrees
 - [ ] Ícone e nome do app: sugestões dadas à usuária, aguardando escolha
 
 ## Decisões (adotadas sem perguntar)

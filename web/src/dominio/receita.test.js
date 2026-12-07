@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { periodoDe, deslocarPeriodo, lancamentos, resumoReceita, fatias } from './receita.js';
+import { periodoDe, deslocarPeriodo, periodoDeComparacao, lancamentos, resumoReceita, fatias } from './receita.js';
 
 const venda = { id: 'v1', preco_centavos: 30000, cancelado: false, itens: [{ servico_id: 's2', quantidade: 4 }] };
 const item = (servico_id, preco_centavos, pacote_cliente_id = null) => ({ servico_id, nome: servico_id, duracao_min: 45, preco_centavos, pacote_cliente_id });
@@ -63,5 +63,14 @@ test('colunas do trimestre são semanas e do ano são meses', () => {
 test('fatias: 5 maiores e Outros', () => {
   const itens = [9, 8, 7, 6, 5, 4, 3].map((t) => ({ chave: String(t), nome: String(t), total: t }));
   assert.deepEqual(fatias(itens).map((f) => f.total), [9, 8, 7, 6, 5, 7]);
-  assert.equal(fatias(itens.slice(0, 6)).length, 6);
+  assert.equal(fatias(itens.slice(0, 6))[5].nome, 'Outros');
+  assert.equal(fatias(itens.slice(0, 5)).length, 5);
+});
+
+test('comparação: período em curso compara com o mesmo trecho do anterior', () => {
+  const dez = periodoDe('mes', '2026-12-07');
+  assert.deepEqual(periodoDeComparacao(dez, '2026-12-07').periodo.fim, '2026-11-08');
+  assert.equal(periodoDeComparacao(dez, '2027-01-02').periodo.fim, '2026-12-01');
+  assert.equal(periodoDeComparacao(periodoDe('mes', '2026-03-31'), '2026-03-31').periodo.fim, '2026-03-01');
+  assert.equal(periodoDeComparacao(dez, '2026-12-07').parcial, true);
 });

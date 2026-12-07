@@ -38,6 +38,17 @@ export function deslocarPeriodo(periodo, delta) {
   return periodoDe(periodo.tipo, `${deslocarMes(periodo.inicio.slice(0, 7), MESES_DO_PERIODO[periodo.tipo] * delta)}-01`);
 }
 
+// Período anterior para comparar. Se `periodo` ainda está em curso, corta o anterior no mesmo
+// número de dias já passados (1 a 7 de dezembro × 1 a 7 de novembro). { periodo, parcial }
+export function periodoDeComparacao(periodo, hoje) {
+  const anterior = deslocarPeriodo(periodo, -1);
+  if (!(periodo.inicio <= hoje && hoje < periodo.fim)) return { periodo: anterior, parcial: false };
+  let dias = 0;
+  for (let d = periodo.inicio; d <= hoje; d = somarDias(d, 1)) dias += 1;
+  const fim = somarDias(anterior.inicio, dias);
+  return { periodo: { ...anterior, fim: fim < anterior.fim ? fim : anterior.fim }, parcial: true };
+}
+
 // ponytail: arredonda por sessão; a soma das sessões pode diferir do preço do pacote em alguns centavos.
 function valorDoItem(item, vendasPorId) {
   if (!item.pacote_cliente_id) return item.preco_centavos;
@@ -135,7 +146,7 @@ export function resumoReceita(agendamentos, vendas, periodo) {
 
 // Fatias da pizza: as `maximo` maiores e o resto somado em "Outros".
 export function fatias(itens, maximo = 5) {
-  if (itens.length <= maximo + 1) return itens;
+  if (itens.length <= maximo) return itens;
   const resto = itens.slice(maximo);
   return [...itens.slice(0, maximo), { chave: 'outros', nome: 'Outros', total: resto.reduce((s, i) => s + i.total, 0) }];
 }
