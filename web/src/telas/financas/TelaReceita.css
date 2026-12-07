@@ -1,0 +1,46 @@
+.receita > .segmentos { margin-bottom: 12px; }
+
+.receita__periodo { display: grid; gap: 4px; margin-bottom: 8px; }
+.receita__navegacao { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+.receita__navegacao span { min-width: 0; text-align: center; }
+.receita__navegacao button {
+  width: var(--alvo-toque);
+  height: var(--alvo-toque);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 28px;
+  line-height: 1;
+  transition: transform var(--transicao-toque);
+}
+.receita__navegacao button:active { transform: scale(.98); }
+
+.receita__cartao { margin-top: 12px; padding: 14px 16px 16px; border-radius: var(--raio-cartao); background: var(--surface); }
+.receita__cartao .rotulo-grupo { margin: 0 0 8px; }
+
+.receita__total { font: var(--texto-titulo-tela); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.receita__variacao { margin-top: 4px; font: var(--texto-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.receita__numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.receita__numeros .rotulo-grupo { font-size: 12px; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.receita__numero { font: 600 20px/1.2 var(--fonte); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.receita__detalhe { font: var(--texto-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Os gráficos de gastos ficam sobre o fundo; aqui estão sobre o cartão branco. */
+.receita__cartao .grafico-barras__trilho,
+.receita__cartao .grafico-colunas__coluna { background: var(--bg); }
+
+.receita__divisao { display: flex; gap: 2px; height: 12px; border-radius: var(--raio-chip); overflow: hidden; }
+.receita__divisao-parte { flex-basis: 0; min-width: 0; }
+.receita__divisao-parte--avulso, .receita__cor--avulso { background: var(--serie-1); }
+.receita__divisao-parte--pacote, .receita__cor--pacote { background: var(--serie-2); }
+
+.receita__legenda { list-style: none; padding: 0; margin: 8px 0 0; display: grid; }
+.receita__legenda li { display: flex; align-items: center; gap: 10px; min-height: var(--alvo-toque); }
+.receita__cor { flex: none; width: 12px; height: 12px; border-radius: 3px; }
+.receita__legenda-nome { flex: 1; min-width: 0; }
+.receita__legenda-valor { font: var(--texto-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Cinco opções em 350px: texto menor para "Trimestre" caber. */
+.receita__periodo .segmentos button { padding: 0; font-size: 13px; }

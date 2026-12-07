@@ -34,5 +34,12 @@
   --accent-2: #ad5263;     /* chips sobre o cartão vinho */
   --accent-2-ink: #f6e4e7; /* texto claro sobre o vinho */
   --danger: #c4301c;
+  /* Séries dos gráficos, sempre nesta ordem (nunca ciclar); a identidade também vai no texto da legenda. */
+  --serie-1: #9a3c4c;
+  --serie-2: #00866f;
+  --serie-3: #c98a1a;
+  --serie-4: #3a6cc8;
+  --serie-5: #e0705e;
+  --serie-outros: #b3a6a2;
   color-scheme: light;
 }

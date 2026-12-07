@@ -1,0 +1,52 @@
+.grafico-pizza { display: grid; gap: 12px; }
+
+.grafico-pizza__rosca { position: relative; width: 200px; height: 200px; margin: 0 auto; }
+.grafico-pizza__rosca svg { display: block; width: 100%; height: 100%; }
+.grafico-pizza__fatia { cursor: pointer; outline: none; }
+.grafico-pizza__fatia:focus-visible { stroke-width: 32; }
+
+/* O furo da rosca tem 112px; o texto fica dentro dele. */
+.grafico-pizza__centro {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 100px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.grafico-pizza__centro-nome {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--texto-meta);
+  color: var(--muted);
+}
+.grafico-pizza__centro-valor { font: 600 16px/1.3 var(--fonte); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+
+.grafico-pizza__legenda { list-style: none; padding: 0; margin: 0; display: grid; }
+.grafico-pizza__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--alvo-toque);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--texto);
+  text-align: left;
+  transition: transform var(--transicao-toque);
+}
+.grafico-pizza__item:active { transform: scale(.98); }
+.grafico-pizza__item[aria-pressed="true"] .grafico-pizza__nome { font-weight: 600; }
+.grafico-pizza__cor { flex: none; width: 12px; height: 12px; border-radius: 3px; }
+.grafico-pizza__nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grafico-pizza__valor { flex: none; font: var(--texto-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .grafico-pizza__item { transition: none; }
+}
