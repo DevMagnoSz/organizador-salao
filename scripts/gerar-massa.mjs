@@ -6,8 +6,11 @@ import { writeFile } from 'node:fs/promises';
 import { criptografarBackup } from '../web/src/dominio/backup.js';
 import { parcelar, somarMeses } from '../web/src/dominio/parcelas.js';
 import {
-  validarAtividade, validarCategoriaGasto, validarGasto, validarGrupoSenhas, validarSenha,
+  validarAgendamento, validarBloqueio, validarCategoriaGasto, validarCliente, validarExpediente, validarFolga, validarGasto,
+  validarPacote, validarServico, validarVendaPacote,
 } from '../web/src/dominio/validacao.js';
+import { EXPEDIENTE_PADRAO, sugerirHorarios } from '../web/src/dominio/horarios.js';
+import { montarItens, somarDuracao, venderPacote } from '../web/src/dominio/pacotes.js';
 
 const [saida = 'massa-de-dados.json', frase = 'massa-de-testes'] = process.argv.slice(2);
 const id = () => crypto.randomUUID();
@@ -15,7 +18,6 @@ const dois = (n) => String(n).padStart(2, '0');
 const agora = new Date();
 const hoje = `${agora.getFullYear()}-${dois(agora.getMonth() + 1)}-${dois(agora.getDate())}`;
 const diaMais = (n) => { const d = new Date(agora); d.setDate(d.getDate() + n); return d; };
-const iso = (dia, hora = 0, minuto = 0) => new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), hora, minuto).toISOString();
 const diaTexto = (d) => `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
 // Dia `dia` do mês deslocado em `meses` a partir deste (limitado ao fim do mês).
 const noMes = (meses, dia) => somarMeses(`${hoje.slice(0, 8)}${dois(dia)}`, meses);
@@ -25,51 +27,69 @@ let semente = 42;
 const sortear = () => ((semente = (semente * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
 const escolher = (lista) => lista[Math.floor(sortear() * lista.length)];
 
-// ---------- Atividades ----------
-const ativ = (dados) => validarAtividade({ id: id(), descricao: '', cor: 'padrao', ...dados });
-const horaCheia = agora.getHours();
-const atividades = [
-  ativ({ titulo: 'Café com a equipe', inicio: iso(agora, 8), fim: iso(agora, 8, 30), cor: 'ambar' }),
-  ativ({ titulo: 'Reunião de resultados', descricao: 'Pauta: fechamento do trimestre\nhttps://meet.google.com/abc-defg-hij',
-    inicio: iso(agora, Math.min(horaCheia + 1, 22)), fim: iso(agora, Math.min(horaCheia + 2, 23)), cor: 'azul' }),
-  ativ({ titulo: '1:1 com a diretoria', descricao: 'https://zoom.us/j/123456789', inicio: iso(agora, Math.min(horaCheia + 1, 22), 30),
-    fim: iso(agora, Math.min(horaCheia + 2, 23), 30), cor: 'petroleo' }), // conflita com a anterior
-  ativ({ titulo: 'Academia', inicio: iso(agora, 19), fim: iso(agora, 20), cor: 'grafite' }),
-  ativ({ titulo: 'Aniversário da Ana', inicio: iso(agora), dia_inteiro: true, cor: 'terracota' }),
-  ativ({ titulo: 'Entregar relatório', inicio: iso(diaMais(1), 10), fim: iso(diaMais(1), 11) }),
-  ativ({ titulo: 'Dentista', descricao: 'Dra. Paula — Av. Paulista, 1000', inicio: iso(diaMais(3), 14), fim: iso(diaMais(3), 15), cor: 'petroleo' }),
-  ativ({ titulo: 'Feriado', inicio: iso(diaMais(6)), dia_inteiro: true, cor: 'grafite' }),
-  ativ({ titulo: 'Viagem a trabalho', inicio: iso(diaMais(12), 7), fim: iso(diaMais(12), 9), cor: 'azul' }),
-  ativ({ titulo: 'Comprar presente de Natal' }),
-  ativ({ titulo: 'Ler contrato do fornecedor', descricao: 'Sem pressa' }),
-  ativ({ titulo: 'Daily', descricao: 'https://teams.microsoft.com/l/meetup-join/daily', inicio: iso(diaMais(-30), 9, 30),
-    fim: iso(diaMais(-30), 9, 45), repeticao: 'diasuteis', excecoes: [diaTexto(diaMais(2))], cor: 'azul' }),
-  ativ({ titulo: 'Tomar vitamina', inicio: iso(diaMais(-10), 7), repeticao: 'diaria', cor: 'ambar' }),
-  ativ({ titulo: 'Inglês', inicio: iso(diaMais(-14), 18), fim: iso(diaMais(-14), 19), repeticao: 'semanal', cor: 'petroleo' }),
-  ativ({ titulo: 'Fechar o mês', inicio: iso(new Date(2026, 0, 31), 17), fim: iso(new Date(2026, 0, 31), 18), repeticao: 'mensal' }),
-  ativ({ titulo: 'Workshop de liderança', inicio: iso(diaMais(-20), 9), fim: iso(diaMais(-20), 17), cor: 'terracota' }),
-  ativ({ titulo: 'Revisão do orçamento', inicio: iso(diaMais(-8), 15), fim: iso(diaMais(-8), 16) }),
-];
-atividades.push({ ...ativ({ titulo: 'Reunião cancelada', inicio: iso(diaMais(2), 11) }), deleted_at: new Date().toISOString() });
+// ---------- Salão ----------
+// Horários montados com as sugestões da própria agenda: nada se sobrepõe nem fica fora do expediente.
+const expediente = validarExpediente({ ...EXPEDIENTE_PADRAO, intervalo_min: 10 });
+const servicos = [];
+const servico = (nome, duracao_min, reais) => {
+  const s = validarServico({ id: id(), nome, duracao_min, preco_centavos: reais * 100 }, servicos);
+  servicos.push(s);
+  return s;
+};
+const mao = servico('Mão', 45, 35);
+const pe = servico('Pé', 45, 40);
+const maoPe = servico('Mão + pé', 80, 70);
+const esmaltacao = servico('Esmaltação em gel', 60, 70);
+const alongamento = servico('Alongamento em gel', 120, 150);
+const manutencao = servico('Manutenção do alongamento', 90, 100);
+servicos.push(validarServico({ id: id(), nome: 'Spa dos pés', duracao_min: 60, preco_centavos: 6000, ativo: false }, servicos));
 
-// ---------- Senhas ----------
-const grupos = [];
-for (const nome of ['Trabalho', 'Pessoal', 'Bancos']) grupos.push(validarGrupoSenhas({ id: id(), nome }, grupos));
-const grupo = (nome) => grupos.find((g) => g.nome === nome).id;
-const senha = (dados) => validarSenha({ id: id(), tipo: 'conta', usuario: '', senha: '', site: '', notas: '', ...dados }, grupos);
-const senhas = [
-  senha({ titulo: 'Gmail', usuario: 'ana@gmail.com', senha: 'V3rde!Mar#2026', site: 'gmail.com', segredo_2fa: 'JBSWY3DPEHPK3PXP', grupo_id: grupo('Pessoal') }),
-  senha({ titulo: 'GitHub', usuario: 'ana', senha: 'Tq9$xL2!pWz7', site: 'github.com', segredo_2fa: 'KRSXG5CTMVRXEZLU', grupo_id: grupo('Trabalho') }),
-  senha({ titulo: 'Intranet', usuario: 'ana.s', senha: '123456', site: 'intranet.exemplo.com.br', grupo_id: grupo('Trabalho') }), // fraca
-  senha({ titulo: 'Nubank', usuario: '000.000.000-00', senha: 'Repetida@2025', site: 'nubank.com.br', grupo_id: grupo('Bancos') }),
-  senha({ titulo: 'Itaú', usuario: 'ag 0001 cc 12345-6', senha: 'Repetida@2025', site: 'itau.com.br', grupo_id: grupo('Bancos') }), // repetida
-  senha({ titulo: 'netflix.com', usuario: 'ana@gmail.com', senha: 'Filmes&Series99' }), // ícone pelo nome
-  senha({ titulo: 'Amazon', usuario: 'ana@gmail.com', senha: 'Compr4s!Online' }), // sem site: inicial
-  senha({ tipo: 'wifi', titulo: 'Casa 5G', senha: 'wifi-da-casa-2026' }),
-  senha({ tipo: 'nota', titulo: 'Códigos de recuperação', notas: 'Gmail: 1234-5678\nGitHub: abcd-efgh' }),
+const pacotes = [
+  validarPacote({ id: id(), nome: '4 manutenções', itens: [{ servico_id: manutencao.id, quantidade: 4 }], preco_centavos: 36000, validade_dias: 60 }, [], servicos),
 ];
-senhas.push({ ...senha({ titulo: 'Conta antiga', usuario: 'ana', senha: 'velha123' }),
-  deleted_at: new Date(Date.now() - 5 * 86_400_000).toISOString() }); // em Apagadas
+pacotes.push(validarPacote({ id: id(), nome: 'Mão e pé do mês', itens: [{ servico_id: mao.id, quantidade: 4 }, { servico_id: pe.id, quantidade: 2 }],
+  preco_centavos: 18000, validade_dias: 30 }, pacotes, servicos));
+
+const clientes = ['Ana Paula Souza', 'Carla Mendes', 'Juliana Prado', 'Renata Lima', 'Fernanda Rocha', 'Bianca Torres',
+  'Patrícia Gomes', 'Luciana Alves', 'Camila Duarte', 'Mariana Freitas', 'Tatiane Ribeiro', 'Débora Nunes']
+  .map((nome, i) => validarCliente({ id: id(), nome, telefone: `119${dois(80 + i)}${String(1000 + i * 37).padStart(4, '0')}${i % 10}`.slice(0, 11),
+    observacoes: i === 1 ? 'Alergia a acetona comum — usar removedor sem acetona.' : i === 3 ? 'Prefere formato amendoado.' : '' }));
+const cliente = (primeiroNome) => clientes.find((c) => c.nome.startsWith(primeiroNome));
+
+const vendas = [
+  validarVendaPacote(venderPacote(pacotes[0], cliente('Carla').id, diaTexto(diaMais(-25))), clientes),
+  validarVendaPacote(venderPacote(pacotes[1], cliente('Juliana').id, diaTexto(diaMais(-10))), clientes),
+  validarVendaPacote({ ...venderPacote(pacotes[1], cliente('Renata').id, diaTexto(diaMais(-50))) }, clientes), // vencido
+];
+
+const folgas = [validarFolga({ id: diaTexto(diaMais(4)), motivo: 'Curso de nail design' })];
+const bloqueios = [validarBloqueio({ id: id(), data: diaTexto(diaMais(1)), inicio_min: 15 * 60, fim_min: 16 * 60, motivo: 'Dentista' })];
+const agendamentos = [];
+const minutoAgora = agora.getHours() * 60 + agora.getMinutes();
+const combos = [[maoPe], [esmaltacao], [mao], [pe], [alongamento], [manutencao], [mao, pe], [esmaltacao, pe]];
+
+for (let n = -21; n <= 7; n++) {
+  const dia = diaTexto(diaMais(n));
+  const quantas = n === 0 ? 5 : 2 + Math.floor(sortear() * 4);
+  for (let i = 0; i < quantas; i++) {
+    const c = escolher(clientes);
+    const escolhidos = c === cliente('Carla') ? [manutencao] : c === cliente('Juliana') ? [mao, pe] : escolher(combos);
+    const itens = montarItens(escolhidos, vendas.filter((v) => v.cliente_id === c.id), agendamentos, dia);
+    const duracao = somarDuracao(itens);
+    const dadosAgenda = { expediente, folgas, bloqueios, agendamentos };
+    const opcoes = sugerirHorarios(dia, duracao, dadosAgenda).filter((s) => s.recomendado);
+    if (opcoes.length === 0) break;
+    const inicio = escolher(opcoes).inicio;
+    const passou = n < 0 || (n === 0 && inicio + duracao <= minutoAgora);
+    const sorte = sortear();
+    const status = !passou ? (sorte < 0.06 ? 'cancelado' : 'agendado') : sorte < 0.07 ? 'faltou' : sorte < 0.12 ? 'cancelado' : 'concluido';
+    agendamentos.push(validarAgendamento({ id: id(), cliente_id: c.id, data: dia, inicio_min: inicio, duracao_min: duracao, itens, status,
+      observacoes: sorte > 0.95 ? 'Quer testar a cor nova da coleção.' : '' }, clientes));
+  }
+}
+// Um encaixe de hoje, depois do expediente.
+agendamentos.push(validarAgendamento({ id: id(), cliente_id: cliente('Bianca').id, data: hoje, inicio_min: 19 * 60 + 15, duracao_min: 45,
+  itens: montarItens([mao], [], agendamentos, hoje), status: 'agendado', encaixe: true }, clientes));
 
 // ---------- Categorias ----------
 const categorias = [];
@@ -144,10 +164,13 @@ for (let m = -5; m <= 0; m++) {
     }
   }
 }
-gasto({ descricao: 'Presente', valor_centavos: 15_000, data: hoje, forma_pagamento: 'pix', notas: 'Aniversário da Ana' }); // sem categoria
+gasto({ descricao: 'Esmaltes da coleção nova', valor_centavos: 15_000, data: hoje, forma_pagamento: 'pix' }); // sem categoria
 gasto({ descricao: 'Lançado errado', valor_centavos: 999, data: hoje }).deleted_at = new Date().toISOString(); // excluído
 
-const dados = { atividades, senhas, grupos_senhas: grupos, gastos, categorias_gastos: categorias };
+const dados = {
+  clientes, servicos, pacotes, pacotes_clientes: vendas, agendamentos, bloqueios, folgas, configuracoes: [expediente],
+  gastos, categorias_gastos: categorias,
+};
 await writeFile(saida, await criptografarBackup(dados, frase));
-console.log(`${saida}: ${atividades.length} atividades, ${senhas.length} senhas, ${grupos.length} grupos, `
-  + `${categorias.length} categorias, ${gastos.length} gastos (8 fixos). Frase-senha: ${frase}`);
+console.log(`${saida}: ${clientes.length} clientes, ${servicos.length} serviços, ${pacotes.length} pacotes, ${vendas.length} vendas, `
+  + `${agendamentos.length} atendimentos, ${categorias.length} categorias, ${gastos.length} gastos. Frase-senha: ${frase}`);
