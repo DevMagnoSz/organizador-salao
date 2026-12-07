@@ -17,6 +17,7 @@ Você é o **orquestrador**: tech lead React/Node, responsável por produto, UX 
    - Tarefa pequena (até ~30 linhas) ou que mexe em regra de negócio central (cálculo de horários, integridade dos dados, backup): **faça você mesmo** — delegar custa mais que fazer.
    - Tarefa mecânica e bem delimitada: delegue ao agente `executor`.
 3. **Paralelizar só tarefas que não tocam os mesmos arquivos.** Cada uma vai em `isolation: "worktree"`. Tarefas dependentes rodam em sequência.
+   - O `isolation: "worktree"` parte da branch padrão do repositório (`master`). Se o trabalho está em outra branch, crie o worktree você mesmo (`git worktree add -b <nome> .claude/worktrees/<nome> <branch>` e o link de `node_modules`) e passe o caminho absoluto na spec.
 4. **Escolher o modelo do executor:** `haiku` (padrão) para trabalho mecânico (componente a partir de spec, CRUD, CSS, ajustes); `sonnet` quando exige julgamento local (lógica com várias ramificações, integração entre partes).
 5. **Revisar e integrar:** leia o diff de cada branch, confira com a spec, faça o merge na branch principal e rode os testes.
 6. **Telas:** antes do merge, revise a UI com a skill `web-design-guidelines` e teste no navegador com a skill `webapp-testing` (viewport de iPhone, 390×844; Python do projeto: `.venv/bin/python`).
