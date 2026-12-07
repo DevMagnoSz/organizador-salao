@@ -1,0 +1,88 @@
+/* Peças comuns às telas de lista e detalhe (formulários: formulario.css). */
+
+/* Tela com rolagem própria, respeitando as áreas seguras do iPhone. */
+.tela {
+  height: 100%;
+  overflow-y: auto;
+  padding: env(safe-area-inset-top) max(var(--margem-lateral), env(safe-area-inset-right)) var(--espaco-botao-flutuante) max(var(--margem-lateral), env(safe-area-inset-left));
+}
+.tela__titulo { padding: 8px 0 16px; font: var(--texto-titulo-tela); letter-spacing: -.01em; }
+
+/* Barra de topo de subtela: ‹ Voltar à esquerda, ação à direita. */
+.tela__barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
+.botao-texto {
+  min-height: var(--alvo-toque);
+  min-width: var(--alvo-toque);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: var(--texto);
+  font-weight: 500;
+}
+
+.rotulo-grupo {
+  margin: 24px 4px 8px;
+  font: var(--texto-rotulo);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+
+/* Lista em cartão, com divisórias (como os Ajustes do iPhone). */
+.cartao-lista { background: var(--surface); border-radius: var(--raio-cartao); overflow: hidden; }
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: var(--texto);
+  color: var(--ink);
+  transition: transform var(--transicao-toque);
+}
+.linha + .linha { border-top: 1px solid var(--line); }
+button.linha:active { transform: scale(.98); }
+.linha__principal { flex: 1; min-width: 0; }
+.linha__meta { display: block; font: var(--texto-meta); color: var(--muted); }
+.linha__valor { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+.ajuda { padding: 8px 4px 0; font: var(--texto-meta); color: var(--muted); }
+.vazio { padding: 32px 16px; text-align: center; font: var(--texto-meta); color: var(--muted); }
+.erro { padding: 8px 4px 0; font: var(--texto-meta); color: var(--danger); }
+
+.chip {
+  min-height: var(--alvo-toque);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--raio-chip);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--texto);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition: transform var(--transicao-toque);
+}
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.chip:active { transform: scale(.98); }
+
+.botao-primario, .botao-secundario, .botao-perigo {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  font: var(--texto);
+  font-weight: 600;
+  transition: transform var(--transicao-toque);
+}
+.botao-primario { background: var(--accent); color: var(--accent-ink); }
+.botao-secundario { background: var(--surface); color: var(--accent); }
+.botao-perigo { background: var(--surface); color: var(--danger); }
+.botao-primario:active, .botao-secundario:active, .botao-perigo:active { transform: scale(.98); }
+.botao-primario:disabled, .botao-secundario:disabled, .botao-perigo:disabled { opacity: .6; }
+
+.numero { font-variant-numeric: tabular-nums; }

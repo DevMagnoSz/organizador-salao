@@ -1,39 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  validarAtividade, validarSenha, validarGrupoSenhas, validarCategoriaGasto, validarGasto,
+  validarAgendamento, validarCategoriaGasto, validarCliente, validarExpediente, validarFolga, validarGasto, validarPacote, validarServico,
 } from './validacao.js';
 
 const id = () => crypto.randomUUID();
-
-test('atividade: título obrigatório, fim depois do início, cor conhecida', () => {
-  const a = validarAtividade({ id: id(), titulo: '  Reunião ', inicio: '2026-11-16T12:00:00Z', fim: '2026-11-16T13:00:00Z' });
-  assert.equal(a.titulo, 'Reunião');
-  assert.equal(a.cor, 'padrao');
-  assert.equal(a.deleted_at, null);
-  assert.ok(a.updated_at);
-  assert.throws(() => validarAtividade({ id: id(), titulo: ' ' }), /título/);
-  assert.throws(() => validarAtividade({ id: id(), titulo: 'x', inicio: '2026-11-16T12:00:00Z', fim: '2026-11-16T11:00:00Z' }), /depois do início/);
-  assert.throws(() => validarAtividade({ id: id(), titulo: 'x', fim: '2026-11-16T11:00:00Z' }), /início antes/);
-  assert.throws(() => validarAtividade({ id: id(), titulo: 'x', cor: 'rosa' }), /Cor/);
-  assert.throws(() => validarAtividade({ id: 'abc', titulo: 'x' }), /Identificador/);
-});
-
-test('senha: grupo precisa existir, 2FA normalizado, gravar recupera de Apagadas', () => {
-  const grupo = { id: id(), nome: 'Banco' };
-  const s = validarSenha({ id: id(), tipo: 'conta', titulo: 'Gmail', segredo_2fa: 'gezd gnbv==', grupo_id: grupo.id, deleted_at: 'x' }, [grupo]);
-  assert.equal(s.segredo_2fa, 'GEZDGNBV');
-  assert.equal(s.deleted_at, null);
-  assert.throws(() => validarSenha({ id: id(), tipo: 'conta', titulo: 'x', grupo_id: id() }, [grupo]), /Grupo não encontrado/);
-  assert.throws(() => validarSenha({ id: id(), tipo: 'cartao', titulo: 'x' }, []), /Tipo/);
-  assert.throws(() => validarSenha({ id: id(), tipo: 'conta', titulo: 'x', segredo_2fa: '1890' }, []), /verificação/);
-});
-
-test('grupo: nome único sem diferenciar maiúsculas nem acentos; renomear a si mesmo pode', () => {
-  const existente = { id: id(), nome: 'Família' };
-  assert.throws(() => validarGrupoSenhas({ id: id(), nome: 'FAMILIA' }, [existente]), /Já existe/);
-  assert.equal(validarGrupoSenhas({ id: existente.id, nome: 'família' }, [existente]).nome, 'família');
-});
 
 test('categoria: dois níveis, nome único entre irmãs', () => {
   const casa = { id: id(), nome: 'Casa', pai_id: null };
@@ -58,24 +29,6 @@ test('gasto: centavos inteiros, dia do calendário válido, forma e categoria co
   assert.equal(validarGasto({ ...base, categoria_id: null }, []).categoria_id, null);
 });
 
-test('atividade: dia inteiro e repetição', () => {
-  const base = { id: id(), titulo: 'x', inicio: '2026-11-16T03:00:00Z', fim: '2026-11-16T04:00:00Z' };
-  const d = validarAtividade({ ...base, dia_inteiro: true });
-  assert.equal(d.fim, null);
-  assert.equal(validarAtividade(base).repeticao, null);
-  assert.deepEqual(validarAtividade({ ...base, repeticao: 'semanal', excecoes: ['2026-11-23', '2026-11-23'] }).excecoes, ['2026-11-23']);
-  assert.deepEqual(validarAtividade({ ...base, excecoes: ['2026-11-23'] }).excecoes, []); // sem repetição, sem exceções
-  assert.throws(() => validarAtividade({ id: id(), titulo: 'x', repeticao: 'semanal' }), /repetir/);
-  assert.throws(() => validarAtividade({ ...base, repeticao: 'anual' }), /Repetição/);
-  assert.throws(() => validarAtividade({ ...base, repeticao: 'mensal', excecoes: ['23/11'] }), /pulados/);
-  assert.throws(() => validarAtividade({ id: id(), titulo: 'x', dia_inteiro: true }), /dia/);
-});
-
-test('senha: nota segura só guarda título e notas', () => {
-  const n = validarSenha({ id: id(), tipo: 'nota', titulo: 'Cartão', usuario: 'u', senha: 's', site: 'x.com', notas: 'n' }, []);
-  assert.deepEqual([n.usuario, n.senha, n.site, n.notas], ['', '', '', 'n']);
-});
-
 test('categoria: orçamento só na principal', () => {
   const casa = { id: id(), nome: 'Casa', pai_id: null };
   assert.equal(validarCategoriaGasto({ ...casa, orcamento_centavos: 100000 }, [casa]).orcamento_centavos, 100000);
@@ -90,4 +43,60 @@ test('gasto: fixo e parcelas', () => {
   assert.equal(validarGasto(base, []).parcelas_id, null);
   assert.throws(() => validarGasto({ ...base, parcelas_id: id(), parcela: 7, parcelas: 6 }, []), /Parcelamento/);
   assert.throws(() => validarGasto({ ...base, parcela: 1 }, []), /Parcelamento/);
+});
+
+const ID = () => crypto.randomUUID();
+
+test('cliente: nome obrigatório, telefone só com dígitos e DDD', () => {
+  const c = validarCliente({ id: ID(), nome: ' Ana ', telefone: '+55 (11) 98765-4321' });
+  assert.equal(c.nome, 'Ana');
+  assert.equal(c.telefone, '11987654321');
+  assert.equal(validarCliente({ id: ID(), nome: 'Bia' }).telefone, '');
+  assert.throws(() => validarCliente({ id: ID(), nome: '' }), /nome/);
+  assert.throws(() => validarCliente({ id: ID(), nome: 'Ana', telefone: '98765' }), /DDD/);
+});
+
+test('serviço: duração de 5 em 5, nome único entre os não apagados', () => {
+  const existente = { id: ID(), nome: 'Pé', deleted_at: null };
+  const ok = validarServico({ id: ID(), nome: 'Mão', duracao_min: 45, preco_centavos: 3500 }, [existente]);
+  assert.equal(ok.ativo, true);
+  assert.throws(() => validarServico({ id: ID(), nome: 'pe', duracao_min: 45, preco_centavos: 0 }, [existente]), /Já existe/);
+  assert.doesNotThrow(() => validarServico({ id: ID(), nome: 'Pé', duracao_min: 45, preco_centavos: 0 }, [{ ...existente, deleted_at: 'x' }]));
+  assert.throws(() => validarServico({ id: ID(), nome: 'X', duracao_min: 42, preco_centavos: 0 }, []), /Duração/);
+});
+
+test('pacote: serviços existentes, sem repetir, preço e validade', () => {
+  const s = { id: ID(), nome: 'Gel' };
+  const base = { id: ID(), nome: '4 géis', itens: [{ servico_id: s.id, quantidade: 4 }], preco_centavos: 40000, validade_dias: 60 };
+  assert.equal(validarPacote(base, [], [s]).itens[0].quantidade, 4);
+  assert.throws(() => validarPacote({ ...base, itens: [] }, [], [s]), /ao menos um/);
+  assert.throws(() => validarPacote({ ...base, itens: [...base.itens, ...base.itens] }, [], [s]), /inválido/);
+  assert.throws(() => validarPacote({ ...base, validade_dias: 0 }, [], [s]), /Validade/);
+});
+
+test('agendamento: cliente existente, termina no mesmo dia, status conhecido', () => {
+  const cli = { id: ID() };
+  const servico_id = ID();
+  const base = {
+    id: ID(), cliente_id: cli.id, data: '2026-12-08', inicio_min: 600, duracao_min: 60, status: 'agendado',
+    itens: [{ servico_id, nome: 'Mão', duracao_min: 60, preco_centavos: 4000 }],
+  };
+  const a = validarAgendamento(base, [cli]);
+  assert.equal(a.encaixe, false);
+  assert.equal(a.itens[0].pacote_cliente_id, null);
+  assert.throws(() => validarAgendamento({ ...base, cliente_id: ID() }, [cli]), /cliente/);
+  assert.throws(() => validarAgendamento({ ...base, inicio_min: 1420, duracao_min: 60 }, [cli]), /mesmo dia/);
+  assert.throws(() => validarAgendamento({ ...base, data: '2026-02-30' }, [cli]), /Data/);
+  assert.throws(() => validarAgendamento({ ...base, status: 'feito' }, [cli]), /Situação/);
+});
+
+test('expediente: faixas ordenadas e sem sobrepor; folga pela data', () => {
+  const semana = Array.from({ length: 7 }, () => []);
+  semana[1] = [{ inicio: 780, fim: 1140 }, { inicio: 540, fim: 720 }];
+  assert.equal(validarExpediente({ semana, passo_min: 15 }).semana[1][0].inicio, 540);
+  semana[2] = [{ inicio: 540, fim: 720 }, { inicio: 700, fim: 800 }];
+  assert.throws(() => validarExpediente({ semana, passo_min: 15 }), /sobrepor/);
+  assert.throws(() => validarExpediente({ semana: semana.slice(0, 6), passo_min: 15 }), /inválido/);
+  assert.equal(validarFolga({ id: '2026-12-25', motivo: 'Natal' }).id, '2026-12-25');
+  assert.throws(() => validarFolga({ id: '25/12' }), /Data/);
 });

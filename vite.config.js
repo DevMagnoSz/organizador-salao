@@ -14,14 +14,14 @@ export default defineConfig({
       filename: 'sw.js',
       injectManifest: { globPatterns: ['**/*.{js,css,html,woff2,png,svg}'] },
       manifest: {
-        name: 'Agenda',
+        name: 'Agenda do salão',
         short_name: 'Agenda',
         lang: 'pt-BR',
         start_url: './',
         scope: './',
         display: 'standalone',
-        background_color: '#f2f2f7',
-        theme_color: '#f2f2f7',
+        background_color: '#f6f0eb',
+        theme_color: '#f6f0eb',
         icons: [
           { src: 'icone-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icone-512.png', sizes: '512x512', type: 'image/png' },

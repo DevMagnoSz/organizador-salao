@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import '../MenuAcoesAtividade.css';
+import './MenuAcoes.css';
 
 // Folha de ações da categoria (reaproveita o visual do menu de atividades).
 // aoApagar pode lançar Error com .message. Subcategoria não ganha subcategorias.

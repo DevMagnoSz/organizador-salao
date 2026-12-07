@@ -8,9 +8,7 @@ export class ErroValidacao extends Error {
 
 const falhar = (mensagem) => { throw new ErroValidacao(mensagem); };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const CORES = ['padrao', 'azul', 'petroleo', 'ambar', 'terracota', 'grafite'];
 const FORMAS = ['debito', 'credito', 'pix'];
-const REPETICOES = [null, 'diaria', 'diasuteis', 'semanal', 'mensal'];
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
 const mesmoNome = (a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }) === 0;
 
@@ -45,54 +43,130 @@ function nomeObrigatorio(valor, oQue, maximo) {
 
 const carimbo = (dados) => dataHora('updated_at', dados.updated_at) ?? new Date().toISOString();
 
-export function validarAtividade(dados) {
-  const inicio = dataHora('inicio', dados.inicio);
-  const fim = dataHora('fim', dados.fim);
-  if (fim && !inicio) falhar('Informe o início antes do fim.');
-  if (fim && fim < inicio) falhar('O fim precisa ser depois do início.');
-  const descricao = dados.descricao ?? '';
-  if (typeof descricao !== 'string' || descricao.length > 2000) falhar('A descrição pode ter até 2000 caracteres.');
-  const cor = dados.cor ?? 'padrao';
-  if (!CORES.includes(cor)) falhar('Cor inválida.');
-  // Dia inteiro: início = meia-noite local, sem fim.
-  const dia_inteiro = dados.dia_inteiro === true;
-  if (dia_inteiro && !inicio) falhar('Informe o dia.');
-  const repeticao = dados.repeticao ?? null;
-  if (!REPETICOES.includes(repeticao)) falhar('Repetição inválida.');
-  if (repeticao && !inicio) falhar('Informe o início para repetir.');
-  const excecoes = dados.excecoes ?? [];
-  if (!Array.isArray(excecoes) || excecoes.length > 1000 || excecoes.some((d) => typeof d !== 'string' || !DIA.test(d))) {
-    falhar('Dias pulados inválidos.');
-  }
+// Dia do calendário 'AAAA-MM-DD', sem fuso: rejeita 2026-02-30 conferindo o ida e volta.
+function diaValido(valor, mensagem = 'Data inválida.') {
+  const dia = typeof valor === 'string' && DIA.test(valor) ? valor : falhar(mensagem);
+  const meiaNoite = new Date(`${dia}T00:00:00Z`);
+  if (Number.isNaN(meiaNoite.getTime()) || meiaNoite.toISOString().slice(0, 10) !== dia) falhar(mensagem);
+  return dia;
+}
+
+const inteiro = (valor, minimo, maximo, mensagem) =>
+  (Number.isInteger(valor) && valor >= minimo && valor <= maximo ? valor : falhar(mensagem));
+
+const MINUTOS_DIA = 24 * 60;
+const STATUS = ['agendado', 'concluido', 'cancelado', 'faltou'];
+
+// Telefone: só os dígitos, com DDD (10 ou 11). Vazio pode.
+export function validarCliente(dados) {
+  const telefone = String(dados.telefone ?? '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+  if (telefone && !/^\d{10,11}$/.test(telefone)) falhar('Telefone com DDD: 10 ou 11 números.');
   return {
-    id: validarId(dados.id), titulo: nomeObrigatorio(dados.titulo, 'título', 200), descricao, inicio,
-    fim: dia_inteiro ? null : fim, cor, dia_inteiro, repeticao, excecoes: repeticao ? [...new Set(excecoes)].sort() : [],
-    updated_at: carimbo(dados), deleted_at: null,
+    id: validarId(dados.id), nome: nomeObrigatorio(dados.nome, 'nome', 80), telefone,
+    observacoes: texto('observacoes', dados.observacoes, 1000), updated_at: carimbo(dados), deleted_at: null,
   };
 }
 
-const PADRAO_BASE32 = /^[A-Z2-7]+$/;
-
-export function validarSenha(dados, grupos) {
-  if (!['conta', 'wifi', 'nota'].includes(dados.tipo)) falhar('Tipo inválido.');
-  const nota = dados.tipo === 'nota'; // nota segura: só título e notas
-  if (typeof (dados.segredo_2fa ?? '') !== 'string') falhar('Chave de verificação inválida.');
-  const segredo = (dados.segredo_2fa ?? '').replace(/\s+/g, '').replace(/=+$/, '').toUpperCase();
-  if (segredo && (!PADRAO_BASE32.test(segredo) || segredo.length > 200)) falhar('Chave de verificação inválida.');
-  const grupo_id = idOpcional(dados.grupo_id, 'Grupo não encontrado.');
-  if (grupo_id && !grupos.some((g) => g.id === grupo_id)) falhar('Grupo não encontrado.');
+export function validarServico(dados, servicos) {
+  const nome = nomeObrigatorio(dados.nome, 'nome do serviço', 60);
+  if (servicos.some((s) => s.id !== dados.id && !s.deleted_at && mesmoNome(s.nome, nome))) falhar('Já existe um serviço com esse nome.');
+  const duracao = dados.duracao_min;
+  if (!Number.isInteger(duracao) || duracao < 5 || duracao > 480 || duracao % 5) falhar('Duração entre 5 min e 8 h, de 5 em 5 min.');
   return {
-    id: validarId(dados.id), tipo: dados.tipo, titulo: nomeObrigatorio(dados.titulo, 'nome', 200),
-    usuario: nota ? '' : texto('usuario', dados.usuario, 200), senha: nota ? '' : texto('senha', dados.senha, 500, false),
-    site: nota ? '' : texto('site', dados.site, 500), notas: texto('notas', dados.notas, nota ? 10000 : 2000),
-    segredo_2fa: nota ? '' : segredo, grupo_id, updated_at: carimbo(dados), deleted_at: null,
+    id: validarId(dados.id), nome, duracao_min: duracao,
+    preco_centavos: inteiro(dados.preco_centavos, 0, 100_000_000, 'Preço inválido.'),
+    ativo: dados.ativo !== false, updated_at: carimbo(dados), deleted_at: null,
   };
 }
 
-export function validarGrupoSenhas(dados, grupos) {
-  const nome = nomeObrigatorio(dados.nome, 'nome do grupo', 60);
-  if (grupos.some((g) => g.id !== dados.id && mesmoNome(g.nome, nome))) falhar('Já existe um grupo com esse nome.');
-  return { id: validarId(dados.id), nome, updated_at: carimbo(dados) };
+function itensDoPacote(itens, servicos) {
+  if (!Array.isArray(itens) || itens.length === 0 || itens.length > 20) falhar('Escolha ao menos um serviço.');
+  const vistos = new Set();
+  return itens.map((i) => {
+    if (!servicos.some((s) => s.id === i.servico_id && !s.deleted_at) || vistos.has(i.servico_id)) falhar('Serviço do pacote inválido.');
+    vistos.add(i.servico_id);
+    return { servico_id: i.servico_id, quantidade: inteiro(i.quantidade, 1, 50, 'Quantidade entre 1 e 50.') };
+  });
+}
+
+export function validarPacote(dados, pacotes, servicos) {
+  const nome = nomeObrigatorio(dados.nome, 'nome do pacote', 60);
+  if (pacotes.some((p) => p.id !== dados.id && !p.deleted_at && mesmoNome(p.nome, nome))) falhar('Já existe um pacote com esse nome.');
+  return {
+    id: validarId(dados.id), nome, itens: itensDoPacote(dados.itens, servicos),
+    preco_centavos: inteiro(dados.preco_centavos, 1, 100_000_000, 'Informe o preço do pacote.'),
+    validade_dias: inteiro(dados.validade_dias, 1, 730, 'Validade entre 1 e 730 dias.'),
+    ativo: dados.ativo !== false, updated_at: carimbo(dados), deleted_at: null,
+  };
+}
+
+// Venda de pacote: cópia do pacote no dia da venda (os itens podem citar serviço já apagado).
+export function validarVendaPacote(dados, clientes) {
+  if (!clientes.some((c) => c.id === dados.cliente_id)) falhar('Cliente não encontrada.');
+  const inicio = diaValido(dados.inicio);
+  const fim = diaValido(dados.fim);
+  if (fim <= inicio) falhar('Validade inválida.');
+  if (!Array.isArray(dados.itens) || dados.itens.length === 0) falhar('Pacote sem serviços.');
+  return {
+    id: validarId(dados.id), cliente_id: dados.cliente_id, pacote_id: validarId(dados.pacote_id),
+    nome: nomeObrigatorio(dados.nome, 'nome do pacote', 60),
+    itens: dados.itens.map((i) => ({ servico_id: validarId(i.servico_id), quantidade: inteiro(i.quantidade, 1, 50, 'Quantidade inválida.') })),
+    preco_centavos: inteiro(dados.preco_centavos, 0, 100_000_000, 'Preço inválido.'),
+    inicio, fim, cancelado: dados.cancelado === true, updated_at: carimbo(dados),
+  };
+}
+
+// Formato do atendimento. Horário livre e saldo de pacote são conferidos em servicos/api.js
+// (precisam das outras tabelas).
+export function validarAgendamento(dados, clientes) {
+  if (!clientes.some((c) => c.id === dados.cliente_id)) falhar('Escolha a cliente.');
+  const inicio = inteiro(dados.inicio_min, 0, MINUTOS_DIA - 5, 'Horário inválido.');
+  const duracao = inteiro(dados.duracao_min, 5, 720, 'Duração entre 5 min e 12 h.');
+  if (inicio + duracao > MINUTOS_DIA) falhar('O atendimento precisa terminar no mesmo dia.');
+  if (!Array.isArray(dados.itens) || dados.itens.length === 0 || dados.itens.length > 20) falhar('Escolha ao menos um serviço.');
+  const itens = dados.itens.map((i) => ({
+    servico_id: validarId(i.servico_id),
+    nome: nomeObrigatorio(i.nome, 'nome do serviço', 60),
+    duracao_min: inteiro(i.duracao_min, 5, 480, 'Duração do serviço inválida.'),
+    preco_centavos: inteiro(i.preco_centavos, 0, 100_000_000, 'Preço inválido.'),
+    pacote_cliente_id: idOpcional(i.pacote_cliente_id, 'Pacote inválido.'),
+  }));
+  if (!STATUS.includes(dados.status)) falhar('Situação inválida.');
+  return {
+    id: validarId(dados.id), cliente_id: dados.cliente_id, data: diaValido(dados.data), inicio_min: inicio,
+    duracao_min: duracao, itens, status: dados.status, encaixe: dados.encaixe === true,
+    observacoes: texto('observacoes', dados.observacoes, 1000), updated_at: carimbo(dados), deleted_at: null,
+  };
+}
+
+export function validarBloqueio(dados) {
+  const inicio = inteiro(dados.inicio_min, 0, MINUTOS_DIA - 5, 'Horário inválido.');
+  const fim = inteiro(dados.fim_min, 5, MINUTOS_DIA, 'Horário inválido.');
+  if (fim <= inicio) falhar('O fim precisa ser depois do início.');
+  return { id: validarId(dados.id), data: diaValido(dados.data), inicio_min: inicio, fim_min: fim, motivo: texto('motivo', dados.motivo, 80), updated_at: carimbo(dados) };
+}
+
+// Folga: o próprio dia é o id.
+export function validarFolga(dados) {
+  return { id: diaValido(dados.id), motivo: texto('motivo', dados.motivo, 80), updated_at: carimbo(dados) };
+}
+
+// Expediente: por dia da semana (0 = domingo), faixas em ordem, sem sobrepor.
+export function validarExpediente(dados) {
+  if (!Array.isArray(dados.semana) || dados.semana.length !== 7) falhar('Horário de atendimento inválido.');
+  const semana = dados.semana.map((faixas) => {
+    if (!Array.isArray(faixas) || faixas.length > 4) falhar('Até 4 faixas por dia.');
+    const ordenadas = faixas.map((r) => ({
+      inicio: inteiro(r.inicio, 0, MINUTOS_DIA - 5, 'Horário inválido.'), fim: inteiro(r.fim, 5, MINUTOS_DIA, 'Horário inválido.'),
+    })).sort((a, b) => a.inicio - b.inicio);
+    ordenadas.forEach((r, i) => {
+      if (r.fim <= r.inicio) falhar('Em cada faixa, o fim precisa ser depois do início.');
+      if (i > 0 && r.inicio < ordenadas[i - 1].fim) falhar('As faixas de um dia não podem se sobrepor.');
+    });
+    return ordenadas;
+  });
+  if (![5, 10, 15, 20, 30].includes(dados.passo_min)) falhar('Passo da agenda inválido.');
+  return { id: 'expediente', semana, passo_min: dados.passo_min, intervalo_min: inteiro(dados.intervalo_min ?? 0, 0, 60, 'Intervalo entre 0 e 60 min.'), updated_at: carimbo(dados) };
 }
 
 export function validarCategoriaGasto(dados, categorias) {
@@ -117,10 +191,7 @@ export function validarGasto(dados, categorias) {
   const valor = dados.valor_centavos;
   if (!Number.isInteger(valor) || valor < 1 || valor > 10_000_000_000) falhar('Informe um valor maior que zero.');
   if (!FORMAS.includes(dados.forma_pagamento)) falhar('Forma de pagamento inválida.');
-  // Dia do calendário, sem fuso: rejeita 2026-02-30 conferindo o ida e volta.
-  const dia = typeof dados.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dados.data) ? dados.data : falhar('Data inválida.');
-  const meiaNoite = new Date(`${dia}T00:00:00Z`);
-  if (Number.isNaN(meiaNoite.getTime()) || meiaNoite.toISOString().slice(0, 10) !== dia) falhar('Data inválida.');
+  const dia = diaValido(dados.data);
   const categoria_id = idOpcional(dados.categoria_id, 'Categoria não encontrada.');
   if (categoria_id && !categorias.some((c) => c.id === categoria_id)) falhar('Categoria não encontrada.');
   const fixo_id = idOpcional(dados.fixo_id, 'Gasto fixo inválido.');

@@ -1,0 +1,91 @@
+.formulario {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) max(var(--margem-lateral), env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--margem-lateral), env(safe-area-inset-left));
+  background: var(--bg);
+}
+
+.formulario__barra {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+}
+
+.formulario__titulo { font: var(--texto-titulo-cartao); }
+
+.formulario__botao-barra {
+  min-height: var(--alvo-toque);
+  min-width: var(--alvo-toque);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: var(--texto);
+  font-weight: 500;
+}
+.formulario__botao-barra--salvar { font-weight: 600; }
+.formulario__botao-barra:disabled { opacity: .6; }
+
+.formulario__campos {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 8px 0 24px;
+}
+
+.formulario__erro { color: var(--danger); font: var(--texto-meta); }
+
+.formulario__segmentos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--raio-controle);
+  background: var(--surface);
+}
+.formulario__segmentos button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  font-weight: 500;
+}
+.formulario__segmentos button[aria-pressed="true"] {
+  background: var(--bg);
+  font-weight: 600;
+}
+
+.formulario__campo { display: grid; gap: 6px; }
+.formulario__campo label { font: var(--texto-rotulo); color: var(--muted); }
+.formulario__campo input,
+.formulario__campo select,
+.formulario__campo textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: var(--surface);
+  appearance: none;
+  -webkit-appearance: none;
+}
+.formulario__campo textarea { resize: none; }
+.formulario__campo select {
+  color: var(--ink);
+  font: var(--texto);
+  /* seta própria no lugar da nativa (appearance: none), na cor do texto secundário */
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 44px;
+}

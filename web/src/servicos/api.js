@@ -1,11 +1,13 @@
 // Único ponto do front que lê e grava os dados — agora no próprio aparelho (IndexedDB), sem servidor.
 // Mantém as mesmas funções da antiga API HTTP; os hooks não precisam saber onde os dados ficam.
-import { listar, ler, gravar, transacao, comoPromessa, exportarTudo } from './bancoLocal.js';
+import { listar, ler, gravar, apagar, transacao, comoPromessa, exportarTudo } from './bancoLocal.js';
+import { EXPEDIENTE_PADRAO, TEXTO_MOTIVO, motivoOcupado, ocupaHorario } from '../dominio/horarios.js';
+import { pacoteValido, saldoDoPacote } from '../dominio/pacotes.js';
 import {
-  validarId, validarAtividade, validarSenha, validarGrupoSenhas, validarCategoriaGasto, validarGasto,
+  ErroValidacao, validarId, validarCategoriaGasto, validarGasto, validarCliente, validarServico, validarPacote,
+  validarVendaPacote, validarAgendamento, validarBloqueio, validarFolga, validarExpediente,
 } from '../dominio/validacao.js';
 
-const TRINTA_DIAS_MS = 30 * 24 * 60 * 60 * 1000;
 const agoraIso = () => new Date().toISOString();
 const ativos = (lista) => lista.filter((r) => !r.deleted_at);
 const porNome = (campo) => (a, b) => a[campo].localeCompare(b[campo], 'pt-BR', { sensitivity: 'base' });
@@ -16,54 +18,87 @@ async function excluirLogicamente(tabela, id) {
   if (registro && !registro.deleted_at) await gravar(tabela, { ...registro, deleted_at: agoraIso(), updated_at: agoraIso() });
 }
 
-// Atividades
-export async function listarAtividades() {
-  const lista = ativos(await listar('atividades'));
-  // Com início primeiro (em ordem), depois as sem data; empate pelo título — como o servidor fazia.
-  return lista.sort((a, b) => (!a.inicio - !b.inicio) || (a.inicio ?? '').localeCompare(b.inicio ?? '')
-    || a.titulo.localeCompare(b.titulo, 'pt-BR'));
+// Salão. Regras de integridade que dependem de outras tabelas ficam aqui.
+const hojeLocal = () => new Date().toLocaleDateString('sv'); // AAAA-MM-DD no fuso do aparelho
+
+export const listarClientes = () => listar('clientes'); // inclui apagadas: o histórico ainda mostra o nome
+export const listarServicos = async () => ativos(await listar('servicos')).sort(porNome('nome'));
+export const listarPacotes = async () => ativos(await listar('pacotes')).sort(porNome('nome'));
+export const listarVendasPacotes = () => listar('pacotes_clientes');
+export const listarAgendamentos = async () => ativos(await listar('agendamentos'));
+export const listarBloqueios = () => listar('bloqueios');
+export const listarFolgas = () => listar('folgas');
+export const lerExpediente = async () => (await ler('configuracoes', 'expediente')) ?? EXPEDIENTE_PADRAO;
+
+export const salvarCliente = (cliente) => gravar('clientes', validarCliente(cliente));
+
+// Cliente com horário marcado daqui para a frente não sai: cancele os horários antes.
+export async function excluirCliente(id) {
+  const hoje = hojeLocal();
+  if ((await listarAgendamentos()).some((a) => a.cliente_id === id && a.status === 'agendado' && a.data >= hoje)) {
+    throw new ErroValidacao('Ela tem horário marcado. Cancele o horário antes de excluir.');
+  }
+  await excluirLogicamente('clientes', id);
 }
 
-export const salvarAtividade = (atividade) => gravar('atividades', validarAtividade(atividade));
-
-export const excluirAtividade = (id) => excluirLogicamente('atividades', id);
-
-// Senhas (Apagadas continuam na lista por 30 dias; depois somem de vez)
-export async function listarSenhas() {
-  const limite = new Date(Date.now() - TRINTA_DIAS_MS).toISOString();
-  const lista = await transacao(['senhas'], 'readwrite', async ({ senhas }) => {
-    const todas = await comoPromessa(senhas.getAll());
-    for (const s of todas) if (s.deleted_at && s.deleted_at < limite) senhas.delete(s.id);
-    return todas.filter((s) => !s.deleted_at || s.deleted_at >= limite);
-  });
-  return lista.sort(porNome('titulo'));
+export async function salvarServico(servico) {
+  return gravar('servicos', validarServico(servico, await listar('servicos')));
 }
 
-export async function salvarSenha(credencial) {
-  return gravar('senhas', validarSenha(credencial, await listar('grupos_senhas')));
+// Serviço que está num pacote não sai (os atendimentos guardam cópia do nome e do preço).
+export async function excluirServico(id) {
+  const pacote = (await listarPacotes()).find((p) => p.itens.some((i) => i.servico_id === id));
+  if (pacote) throw new ErroValidacao(`Esse serviço está no pacote “${pacote.nome}”. Tire-o do pacote antes.`);
+  await excluirLogicamente('servicos', id);
 }
 
-// definitivo = false manda para Apagadas; true apaga de vez.
-export async function apagarSenha(id, definitivo = false) {
-  if (!definitivo) return excluirLogicamente('senhas', id);
-  validarId(id);
-  await transacao(['senhas'], 'readwrite', ({ senhas }) => { senhas.delete(id); });
+export async function salvarPacote(pacote) {
+  return gravar('pacotes', validarPacote(pacote, await listar('pacotes'), await listarServicos()));
 }
 
-export const listarGruposSenhas = async () => (await listar('grupos_senhas')).sort(porNome('nome'));
+// Pacotes já vendidos continuam valendo (a venda guarda a própria cópia).
+export const excluirPacote = (id) => excluirLogicamente('pacotes', id);
 
-export async function salvarGrupoSenhas(grupo) {
-  return gravar('grupos_senhas', validarGrupoSenhas(grupo, await listar('grupos_senhas')));
+export async function salvarVendaPacote(venda) {
+  return gravar('pacotes_clientes', validarVendaPacote(venda, await listarClientes()));
 }
 
-// Apagar o grupo não apaga senhas: elas ficam sem grupo.
-export async function apagarGrupoSenhas(id) {
-  validarId(id);
-  await transacao(['grupos_senhas', 'senhas'], 'readwrite', async ({ grupos_senhas, senhas }) => {
-    for (const s of await comoPromessa(senhas.getAll())) if (s.grupo_id === id) senhas.put({ ...s, grupo_id: null });
-    grupos_senhas.delete(id);
-  });
+// Horário livre (salvo encaixe) e saldo de pacote. Cancelado e "faltou" não precisam de nenhum dos dois.
+export async function salvarAgendamento(agendamento) {
+  const [clientes, agendamentos, bloqueios, folgas, expediente, vendas] = await Promise.all([
+    listarClientes(), listarAgendamentos(), listarBloqueios(), listarFolgas(), lerExpediente(), listarVendasPacotes(),
+  ]);
+  const a = validarAgendamento(agendamento, clientes);
+  if (!ocupaHorario(a)) return gravar('agendamentos', a);
+  if (!a.encaixe) {
+    const ocupado = motivoOcupado(a.data, a.inicio_min, a.duracao_min, { expediente, folgas, bloqueios, agendamentos }, a.id);
+    if (ocupado) throw new ErroValidacao(`${TEXTO_MOTIVO[ocupado.motivo]} Escolha outro horário ou marque como encaixe.`);
+  }
+  const usados = new Map();
+  for (const item of a.itens) {
+    if (!item.pacote_cliente_id) continue;
+    const venda = vendas.find((v) => v.id === item.pacote_cliente_id);
+    if (!venda || venda.cliente_id !== a.cliente_id || !pacoteValido(venda, a.data)) throw new ErroValidacao('O pacote não vale nesse dia.');
+    const chave = `${venda.id}:${item.servico_id}`;
+    usados.set(chave, (usados.get(chave) ?? 0) + 1);
+    const saldo = saldoDoPacote(venda, agendamentos, a.id).find((s) => s.servico_id === item.servico_id);
+    if (!saldo || usados.get(chave) > saldo.restantes) throw new ErroValidacao(`O pacote “${venda.nome}” não tem mais sessões de ${item.nome}.`);
+  }
+  return gravar('agendamentos', a);
 }
+
+export const salvarBloqueio = (bloqueio) => gravar('bloqueios', validarBloqueio(bloqueio));
+export const apagarBloqueio = (id) => apagar('bloqueios', validarId(id));
+
+// Vários dias de uma vez (férias): tudo grava ou nada grava.
+export async function salvarFolgas(lista) {
+  const validadas = lista.map(validarFolga);
+  await transacao(['folgas'], 'readwrite', ({ folgas }) => { for (const f of validadas) folgas.put(f); });
+  return validadas;
+}
+export const apagarFolga = (dia) => apagar('folgas', dia);
+
+export const salvarExpediente = (expediente) => gravar('configuracoes', validarExpediente(expediente));
 
 // Finanças
 export async function listarGastos() {

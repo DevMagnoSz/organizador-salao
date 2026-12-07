@@ -1,6 +1,6 @@
 /* Base do formulário (barra, campos, selects) vem de ../senhas/TelaFormularioSenha.css. */
 
-.formulario-senha__campo .formulario-gasto__valor { position: relative; }
+.formulario__campo .formulario-gasto__valor { position: relative; }
 .formulario-gasto__valor span {
   position: absolute;
   left: 16px;
@@ -10,7 +10,7 @@
   color: var(--muted);
   pointer-events: none;
 }
-.formulario-senha__campo .formulario-gasto__valor input {
+.formulario__campo .formulario-gasto__valor input {
   min-height: 60px;
   padding-left: 52px;
   font: 600 28px/1.2 var(--fonte);

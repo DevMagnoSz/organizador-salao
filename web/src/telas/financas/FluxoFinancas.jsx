@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
 import { chaveMes, hojeLocal } from '../../dominio/financas.js';
 import { AvisoDesfazer } from '../../componentes/AvisoDesfazer.jsx';
-import { BotaoNovaAtividade } from '../../componentes/BotaoNovaAtividade.jsx';
-import { BotaoNovoGrupo } from '../../componentes/senhas/BotaoNovoGrupo.jsx';
+import { BotaoNovo } from '../../componentes/BotaoNovo.jsx';
+import { BotaoNovoGrupo } from '../../componentes/financas/BotaoNovoGrupo.jsx';
 import { MenuAcoesCategoria } from '../../componentes/financas/MenuAcoesCategoria.jsx';
 import { fixosPendentes, lancarFixos, listarFixos, pararFixo } from '../../dominio/fixos.js';
 import { parcelar } from '../../dominio/parcelas.js';
@@ -112,7 +112,7 @@ export function FluxoFinancas({
           aoRemover={(gasto) => pararDeRepetir(gasto.fixo_id)}
           aoVoltar={() => atualizar({ fixos: false })}
         />
-        <BotaoNovaAtividade rotulo="Novo gasto fixo"
+        <BotaoNovo rotulo="Novo gasto fixo"
           aoCriar={() => atualizar({ formulario: { gasto: null, categoriaInicial: null, fixoInicial: true } })} />
         {aviso && <AvisoDesfazer mensagem={aviso.mensagem} aoDesfazer={() => aoRestaurar(aviso.excluidas)} aoFechar={fecharAviso} />}
       </div>
@@ -121,7 +121,7 @@ export function FluxoFinancas({
 
   const criar = (categoriaInicial) => atualizar({ formulario: { gasto: null, categoriaInicial } });
   const botaoNovo = (categoriaInicial) => (
-    <BotaoNovaAtividade rotulo="Novo gasto" aoCriar={() => criar(categoriaInicial)} />
+    <BotaoNovo rotulo="Novo gasto" aoCriar={() => criar(categoriaInicial)} />
   );
 
   const pendentes = fixosPendentes(gastos, mes, hojeLocal(agora));

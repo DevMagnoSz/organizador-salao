@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { FORMAS_PAGAMENTO, formatarValor, hojeLocal, maisUsadas, nomeCategoria, paraCentavos, raizes, subcategoriasDe, textoDeCentavos } from '../../dominio/financas.js';
-import '../senhas/TelaFormularioSenha.css';
+import '../../estilos/formulario.css';
 import { Segmentos } from '../../componentes/financas/Segmentos.jsx';
 import './TelaFormularioGasto.css';
 
 function Campo({ id, rotulo, children }) {
   return (
-    <div className="formulario-senha__campo">
+    <div className="formulario__campo">
       <label htmlFor={id}>{rotulo}</label>
       {children}
     </div>
@@ -102,17 +102,17 @@ export function TelaFormularioGasto({
   const usadas = edicao ? [] : maisUsadas(gastos, categorias);
 
   return (
-    <form className="formulario-senha" onSubmit={enviar} noValidate>
-      <header className="formulario-senha__barra">
-        <button type="button" className="formulario-senha__botao-barra" onClick={aoCancelar}>Cancelar</button>
-        <h1 className="formulario-senha__titulo">{edicao ? 'Editar gasto' : fixoInicial ? 'Novo gasto fixo' : 'Novo gasto'}</h1>
-        <button type="submit" className="formulario-senha__botao-barra formulario-senha__botao-barra--salvar" disabled={enviando}>
+    <form className="formulario" onSubmit={enviar} noValidate>
+      <header className="formulario__barra">
+        <button type="button" className="formulario__botao-barra" onClick={aoCancelar}>Cancelar</button>
+        <h1 className="formulario__titulo">{edicao ? 'Editar gasto' : fixoInicial ? 'Novo gasto fixo' : 'Novo gasto'}</h1>
+        <button type="submit" className="formulario__botao-barra formulario__botao-barra--salvar" disabled={enviando}>
           {enviando ? 'Salvando…' : 'Salvar'}
         </button>
       </header>
 
-      <div className="formulario-senha__campos">
-        {erro && <p role="alert" className="formulario-senha__erro">{erro}</p>}
+      <div className="formulario__campos">
+        {erro && <p role="alert" className="formulario__erro">{erro}</p>}
 
         <Campo id="campo-valor" rotulo="Valor">
           <div className="formulario-gasto__valor">
@@ -132,7 +132,7 @@ export function TelaFormularioGasto({
           <input id="campo-data" name="data" type="date" value={data} onChange={(e) => setData(e.target.value)} />
         </Campo>
 
-        <div className="formulario-senha__campo">
+        <div className="formulario__campo">
           <span id="rotulo-forma" className="formulario-gasto__rotulo">Forma de pagamento</span>
           <Segmentos rotulo="Forma de pagamento" opcoes={FORMAS_PAGAMENTO} valor={forma} aoMudar={setForma} />
         </div>

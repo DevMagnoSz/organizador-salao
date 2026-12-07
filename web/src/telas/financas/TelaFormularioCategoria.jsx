@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { paraCentavos, raizes, subcategoriasDe, textoDeCentavos } from '../../dominio/financas.js';
-import '../senhas/TelaFormularioSenha.css';
+import '../../estilos/formulario.css';
 import './TelaFormularioGasto.css';
 
 // categoria = null cria uma nova (subcategoria de `paiInicial`, se vier); senão edita.
@@ -39,24 +39,24 @@ export function TelaFormularioCategoria({ categoria, paiInicial = null, categori
   }
 
   return (
-    <form className="formulario-senha" onSubmit={enviar} noValidate>
-      <header className="formulario-senha__barra">
-        <button type="button" className="formulario-senha__botao-barra" onClick={aoCancelar}>Cancelar</button>
-        <h1 className="formulario-senha__titulo">{titulo}</h1>
-        <button type="submit" className="formulario-senha__botao-barra formulario-senha__botao-barra--salvar" disabled={enviando}>
+    <form className="formulario" onSubmit={enviar} noValidate>
+      <header className="formulario__barra">
+        <button type="button" className="formulario__botao-barra" onClick={aoCancelar}>Cancelar</button>
+        <h1 className="formulario__titulo">{titulo}</h1>
+        <button type="submit" className="formulario__botao-barra formulario__botao-barra--salvar" disabled={enviando}>
           {enviando ? 'Salvando…' : 'Salvar'}
         </button>
       </header>
 
-      <div className="formulario-senha__campos">
-        {erro && <p role="alert" className="formulario-senha__erro">{erro}</p>}
-        <div className="formulario-senha__campo">
+      <div className="formulario__campos">
+        {erro && <p role="alert" className="formulario__erro">{erro}</p>}
+        <div className="formulario__campo">
           <label htmlFor="campo-nome-categoria">Nome</label>
           <input id="campo-nome-categoria" name="nome" type="text" autoComplete="off" maxLength={60}
             autoFocus value={nome} onChange={(e) => setNome(e.target.value)} />
         </div>
         {podeMudarPai && (
-          <div className="formulario-senha__campo">
+          <div className="formulario__campo">
             <label htmlFor="campo-pai">Dentro de</label>
             <select id="campo-pai" name="pai_id" value={paiId} onChange={(e) => setPaiId(e.target.value)}>
               <option value="">Nenhuma (categoria principal)</option>
@@ -67,7 +67,7 @@ export function TelaFormularioCategoria({ categoria, paiInicial = null, categori
           </div>
         )}
         {!paiId && (
-          <div className="formulario-senha__campo">
+          <div className="formulario__campo">
             <label htmlFor="campo-orcamento">Orçamento mensal (opcional)</label>
             <div className="formulario-gasto__valor">
               <span aria-hidden="true">R$</span>
