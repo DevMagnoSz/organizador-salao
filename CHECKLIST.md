@@ -27,7 +27,7 @@ Cada uma só mexe nos próprios arquivos; as specs completas estão na conversa 
 - [x] Revisão de UI com a skill `web-design-guidelines`
 - [x] Teste no navegador com `webapp-testing` (390×844): restaurar a massa; agendar pela sugestão; remarcar; encaixe fora do expediente; pacote consumindo e devolvendo sessão; folga; intervalo entre atendimentos
 - [x] Corrigir o que aparecer; commit
-- [ ] Remover worktrees e branches temporárias (`git worktree remove`, `git branch -d`)
+- [x] Remover worktrees e branches temporárias (`git worktree remove`, `git branch -d`)
 
 ## 4. Pendências conhecidas (depois)
 - [ ] Receita dos atendimentos concluídos em Finanças (hoje só gastos)
