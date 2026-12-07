@@ -30,9 +30,11 @@ Cada uma só mexe nos próprios arquivos; as specs completas estão na conversa 
 - [x] Remover worktrees e branches temporárias (`git worktree remove`, `git branch -d`)
 
 ## 4. Pendências conhecidas (depois)
-- [ ] Receita dos atendimentos concluídos em Finanças (hoje só gastos)
-- [ ] Ícone e nome do app (ainda "E" da agenda antiga)
-- [ ] `docs/` ainda descreve o app antigo
+- [x] Receita: regra em `dominio/receita.js` (testes) + seletor Receita · Gastos + esboço `TelaReceita` (contrato)
+- [ ] R1 Painel de receita (`TelaReceita`, `GraficoPizza`) — branch `receita-painel`
+- [ ] R2 `docs/` atualizado para o app do salão — branch `docs-salao`
+- [ ] Revisar, merge, `npm test && npm run build`, teste no navegador (390×844), remover worktrees
+- [ ] Ícone e nome do app: sugestões dadas à usuária, aguardando escolha
 
 ## Decisões (adotadas sem perguntar)
 - Abas: Hoje · Agenda · Clientes · Finanças · Ajustes; Serviços, Pacotes, Horário e Folgas ficam em Ajustes.

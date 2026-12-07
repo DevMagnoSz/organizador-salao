@@ -65,7 +65,7 @@ CSS de cada tela ou componente fica ao lado dele (`TelaHoje.css`).
 9. Ajustes mostra a data do último backup e alerta após 30 dias sem backup, mostra o uso de espaço (quantidade de registros por tipo e MB); pede ao iOS armazenamento persistente (`navigator.storage.persist()`). Exportar pede frase-senha (mín. 8 caracteres, digitada duas vezes); restaurar substitui tudo, com confirmação de segundo toque. A data do último backup fica em `localStorage`.
    - Versão nova do app: o service worker baixa e espera; o topo mostra "Nova versão disponível." com Atualizar (`hooks/useAtualizacao.js`).
 
-10. Finanças (aba Finanças; só gastos do salão, sem entradas — a receita dos atendimentos ainda não entra aqui).
+10. Finanças — gastos (aba Finanças, visão Gastos).
     - Gasto: `id` (UUID do cliente), `valor_centavos` (inteiro > 0, nunca ponto flutuante), `descricao` (opcional; sem ela a lista mostra o nome da categoria), `data` (dia do calendário `AAAA-MM-DD`, sem fuso — exceção à regra de UTC), `forma_pagamento` (`debito` | `credito` | `pix`), `categoria_id`, `notas`, `updated_at`, `deleted_at`. Excluir é lógico, com confirmação de segundo toque; sem lixeira.
     - Categorias em dois níveis, criadas pela usuária: `categorias_gastos` com `id`, `nome`, `pai_id` (nulo = categoria; preenchido = subcategoria de uma categoria), `updated_at`. Nome único entre irmãs, sem diferenciar maiúsculas nem acentos. Subcategoria não tem filhas. O gasto aponta para categoria ou subcategoria pelo `categoria_id` (referência por id). Apagar categoria apaga as subcategorias; os gastos ficam "Sem categoria" (regras de integridade em `servicos/api.js`).
     - Tela inicial: seletor de mês (‹ Novembro de 2026 ›), total do mês, cartão "Todos" e um cartão por categoria com o total do mês; botão Relatório. Lista: agrupada por dia (mais recente primeiro) com total do dia; numa categoria com subcategorias, subtotais por subcategoria no topo.
@@ -81,7 +81,14 @@ CSS de cada tela ou componente fica ao lado dele (`TelaHoje.css`).
     - Relatório exporta CSV do período e filtro (`;`, valor `1234,56`, BOM UTF-8).
     - Valores sempre em `R$` (`Intl.NumberFormat('pt-BR')`), algarismos tabulares.
 
-Fora do escopo por enquanto: mais de uma profissional, agendamento pela própria cliente (página pública), lembrete automático, receita dos atendimentos em Finanças, agendamento recorrente.
+11. Finanças — receita (aba Finanças abre na visão Receita; seletor Receita · Gastos no topo). Regra em `dominio/receita.js`, com testes.
+    - Só conta atendimento `concluido`, no dia do atendimento (`data`). `agendado`, `cancelado` e `faltou` não entram.
+    - Item avulso vale o `preco_centavos` gravado no item. Sessão de pacote vale o preço da venda ÷ total de sessões da venda (arredondado por sessão); venda cancelada vale 0. A venda do pacote em si não entra (a receita aparece conforme as sessões são feitas).
+    - Períodos: Semana (domingo a sábado) · Mês · Trimestre · Semestre · Ano, com ‹ › e comparação com o período anterior.
+    - Painel: total do período e variação; atendimentos, ticket médio (total ÷ atendimentos) e taxa de faltas (faltou ÷ (concluído + faltou)); evolução em colunas (dias na semana e no mês, semanas no trimestre, meses no semestre e no ano); pizza por serviço (5 maiores + "Outros", com legenda de nome, valor e %); avulso × pacote; clientes que mais renderam (barras); dias da semana mais fortes (barras).
+    - Cores dos gráficos (validadas para daltonismo, nesta ordem, nunca cicladas): `--serie-1` `#9a3c4c` · `--serie-2` `#00866f` · `--serie-3` `#c98a1a` · `--serie-4` `#3a6cc8` · `--serie-5` `#e0705e`; "Outros" em `--serie-outros` `#b3a6a2`. O texto fica nas cores de texto, nunca na da série; a identidade nunca é só pela cor (legenda com nome).
+
+Fora do escopo por enquanto: mais de uma profissional, agendamento pela própria cliente (página pública), lembrete automático, agendamento recorrente.
 
 ## Persona
 
