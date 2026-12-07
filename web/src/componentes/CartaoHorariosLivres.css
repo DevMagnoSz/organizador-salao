@@ -1,0 +1,35 @@
+.horarios-livres {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.horarios-livres__topo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font: var(--texto-rotulo); font-weight: 400; color: var(--accent-2-ink); }
+.horarios-livres select {
+  min-height: var(--alvo-toque);
+  max-width: 100%;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--raio-chip);
+  background: var(--accent-2);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.horarios-livres__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.horarios-livres__chip {
+  min-height: var(--alvo-toque);
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--raio-chip);
+  background: var(--accent-2);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: transform var(--transicao-toque);
+}
+.horarios-livres__chip--primeiro { background: var(--surface); color: var(--accent-texto); }
+.horarios-livres__chip:active { transform: scale(.98); }
+.horarios-livres__aviso { font: var(--texto-meta); color: var(--accent-2-ink); }
