@@ -17,7 +17,7 @@ Dúvidas de regra de negócio não bloqueiam: adote o que fizer mais sentido, re
 ## 2. Telas (worktrees em `.claude/worktrees/`, todas a partir da `main`)
 Cada uma só mexe nos próprios arquivos; as specs completas estão na conversa do orquestrador. Se um worktree sumir sem commit, refaça a tarefa com a mesma lista de arquivos.
 - [x] W1 Hoje + Agenda + `ListaDoDia` + `CartaoHorariosLivres` — branch `worktree-agent-a38e914589245d39b`
-- [ ] W2 Formulário de agendamento (sugestões, encaixe, pacote) + detalhe do atendimento (status, WhatsApp) — branch `worktree-agent-a811638a3ace2ce1f`
+- [x] W2 Formulário de agendamento (sugestões, encaixe, pacote) + detalhe do atendimento (status, WhatsApp) — branch `worktree-agent-a811638a3ace2ce1f`
 - [x] W3 Clientes (lista com busca, formulário, detalhe, vender pacote) + `dominio/clientes.js` com testes — branch `salao-clientes`
 - [ ] W4 Ajustes (serviços, pacotes, horário de atendimento, folgas e bloqueios; sem Senhas) — branch `salao-ajustes`
 
