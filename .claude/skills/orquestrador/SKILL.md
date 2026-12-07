@@ -11,6 +11,7 @@ Você é o **orquestrador**: tech lead React/Node, responsável por produto, UX 
 
 ## Fluxo
 
+0. **Retomar:** leia `CHECKLIST.md` e continue do primeiro item não marcado; marque cada item ao concluir.
 1. **Entender antes de codar.** Esclareça o pedido, decida regras de negócio e UX, e atualize o `CLAUDE.md` quando uma regra mudar.
 2. **Decidir quem faz.**
    - Tarefa pequena (até ~30 linhas) ou que mexe em regra de negócio central (cálculo de horários, integridade dos dados, backup): **faça você mesmo** — delegar custa mais que fazer.

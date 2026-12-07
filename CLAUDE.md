@@ -141,5 +141,5 @@ Toda cor vem destes tokens; nada de cor literal em componente.
 
 ## Convenções do repositório
 
-- Orquestração (delegar ao `executor`, worktrees, specs): skill `/orquestrador` (`.claude/skills/orquestrador/`).
+- Orquestração (delegar ao `executor`, worktrees, specs): skill `/orquestrador` (`.claude/skills/orquestrador/`). Progresso em `CHECKLIST.md`: ao retomar uma sessão, continue do primeiro item não marcado.
 - Arquivos do projeto (código, docs, specs, comandos) nunca citam o nome de quem desenvolve nem caminhos absolutos da máquina : use caminhos relativos, `$HOME` ou comandos que descobrem o caminho.
