@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { SecaoBackup } from '../../componentes/SecaoBackup.jsx';
 import './TelaAjustes.css';
 
@@ -8,19 +7,27 @@ const abertoComoApp = () =>
 
 const megabytes = (bytes) => (bytes / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 
-// backup: { ultimoBackup, protegido, gerarArquivo, salvarArquivo, restaurar } (hooks/useBackup.js)
-// bloqueio: hooks/useBloqueioSenhas.js
-// armazenamento: null (carregando) ou { contagem: { atividades, senhas, gastos }, bytes: number|null }
-export function TelaAjustes({ backup, bloqueio, armazenamento }) {
-  const [erroFaceId, setErroFaceId] = useState('');
-  const ativarFaceId = () => {
-    setErroFaceId('');
-    bloqueio.ativarFaceId().catch(() => setErroFaceId('Não foi possível ativar o Face ID.'));
-  };
+const SECOES = [['Serviços', 'servicos'], ['Pacotes', 'pacotes'], ['Horário de atendimento', 'expediente'], ['Folgas e bloqueios', 'folgas']];
+const CONTAGENS = [['Clientes', 'clientes'], ['Agendamentos', 'agendamentos'], ['Serviços', 'servicos'], ['Pacotes', 'pacotes'], ['Gastos', 'gastos']];
 
+// backup: { ultimoBackup, protegido, gerarArquivo, salvarArquivo, restaurar } (hooks/useBackup.js)
+// armazenamento: null (carregando) ou { contagem: { clientes, agendamentos, servicos, pacotes, gastos }, bytes: number|null }
+// aoAbrir(secao): 'servicos' | 'pacotes' | 'expediente' | 'folgas'
+export function TelaAjustes({ backup, armazenamento, aoAbrir }) {
   return (
     <main className="tela-ajustes">
       <h1>Ajustes</h1>
+
+      <section>
+        <div className="cartao-lista">
+          {SECOES.map(([rotulo, secao]) => (
+            <button key={secao} type="button" className="linha" onClick={() => aoAbrir(secao)}>
+              <span className="linha__principal">{rotulo}</span>
+              <span className="linha__valor" aria-hidden="true">›</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       {!abertoComoApp() && (
         <section>
@@ -28,18 +35,6 @@ export function TelaAjustes({ backup, bloqueio, armazenamento }) {
           <p className="ajuda">
             No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. A agenda abre em tela cheia, como um app.
           </p>
-        </section>
-      )}
-
-      {bloqueio.configurado && bloqueio.faceIdDisponivel && (
-        <section>
-          <h2 className="rotulo">Senhas</h2>
-          <div className="cartao">
-            {bloqueio.faceIdAtivo
-              ? <button type="button" className="linha-opcao" onClick={bloqueio.desativarFaceId}>Desativar Face ID</button>
-              : <button type="button" className="linha-opcao" onClick={ativarFaceId}>Ativar Face ID</button>}
-          </div>
-          <p className="ajuda">{erroFaceId || 'Abre a aba Senhas com o rosto, sem digitar o código.'}</p>
         </section>
       )}
 
@@ -55,13 +50,12 @@ export function TelaAjustes({ backup, bloqueio, armazenamento }) {
         <section>
           <h2 className="rotulo">Armazenamento</h2>
           <div className="cartao">
-            {[['Atividades', armazenamento.contagem.atividades], ['Senhas', armazenamento.contagem.senhas], ['Gastos', armazenamento.contagem.gastos]]
-              .map(([nome, quantidade]) => (
-                <div className="linha-medida" key={nome}>
-                  <span>{nome}</span>
-                  <span className="linha-medida__numero">{quantidade}</span>
-                </div>
-              ))}
+            {CONTAGENS.map(([nome, chave]) => (
+              <div className="linha-medida" key={chave}>
+                <span>{nome}</span>
+                <span className="linha-medida__numero">{armazenamento.contagem[chave] ?? 0}</span>
+              </div>
+            ))}
           </div>
           {armazenamento.bytes != null && (
             <p className="ajuda">Espaço usado: {megabytes(armazenamento.bytes)} MB</p>

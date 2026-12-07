@@ -80,3 +80,18 @@
   color: var(--muted);
 }
 
+/* Serviços e pacotes: botão abaixo da lista, item inativo e quantidade de serviço no pacote. */
+.ajustes-acao { margin-top: 16px; }
+.ajustes-inativo { color: var(--muted); }
+.ajustes-quantidade {
+  flex: none;
+  width: 72px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: var(--bg);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
