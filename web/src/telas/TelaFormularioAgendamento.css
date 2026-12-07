@@ -1,0 +1,41 @@
+.agendamento__nova { display: grid; gap: 12px; }
+
+.agendamento__servicos { display: grid; gap: 0; margin: 0; padding: 0; border: 0; min-width: 0; }
+.agendamento__servicos legend { padding: 0 0 6px; font: var(--texto-rotulo); color: var(--muted); }
+.agendamento__servicos > .ajuda { padding: 0; }
+
+.agendamento__servico {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 16px;
+  background: var(--surface);
+  font: var(--texto);
+}
+.agendamento__servicos .agendamento__servico:first-of-type { border-radius: var(--raio-cartao) var(--raio-cartao) 0 0; }
+.agendamento__servicos .agendamento__servico:last-of-type { border-radius: 0 0 var(--raio-cartao) var(--raio-cartao); }
+.agendamento__servicos .agendamento__servico:only-of-type { border-radius: var(--raio-cartao); }
+.agendamento__servico + .agendamento__servico { border-top: 1px solid var(--line); }
+.agendamento__servico input { flex: none; width: 24px; height: 24px; accent-color: var(--accent); }
+.agendamento__servico-nome { flex: 1; min-width: 0; display: grid; }
+.agendamento__servico-nome small { font: var(--texto-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+.agendamento__servico-preco { flex: none; max-width: 45%; text-align: right; font: var(--texto-meta); color: var(--muted); }
+.agendamento__total { margin: 8px 4px 0; font-weight: 600; }
+
+.agendamento__usar-soma { justify-self: start; }
+
+.agendamento__dia { display: flex; align-items: center; gap: 12px; }
+.agendamento__dia input { flex: 1; min-width: 0; }
+.agendamento__dia-rotulo { flex: none; font: var(--texto-meta); color: var(--muted); }
+
+.agendamento__horarios .rotulo-grupo { margin: 0 4px 8px; }
+.agendamento__horarios h3.rotulo-grupo { margin-top: 16px; }
+.agendamento__horarios .ajuda { padding: 0 4px 8px; }
+.agendamento__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip--grande { min-width: 88px; min-height: 52px; font-size: 18px; font-weight: 600; }
+.agendamento__chips--pequenos .chip { padding: 0 12px; font-size: 15px; }
+.agendamento__fim { margin: 12px 4px 0; font-weight: 600; }
+
+.agendamento__encaixe { display: grid; gap: 8px; }
+.agendamento__encaixe .agendamento__servico { border-radius: var(--raio-cartao); }
