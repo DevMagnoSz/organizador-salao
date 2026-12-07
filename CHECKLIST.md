@@ -19,11 +19,11 @@ Cada uma só mexe nos próprios arquivos; as specs completas estão na conversa 
 - [x] W1 Hoje + Agenda + `ListaDoDia` + `CartaoHorariosLivres` — branch `worktree-agent-a38e914589245d39b`
 - [x] W2 Formulário de agendamento (sugestões, encaixe, pacote) + detalhe do atendimento (status, WhatsApp) — branch `worktree-agent-a811638a3ace2ce1f`
 - [x] W3 Clientes (lista com busca, formulário, detalhe, vender pacote) + `dominio/clientes.js` com testes — branch `salao-clientes`
-- [ ] W4 Ajustes (serviços, pacotes, horário de atendimento, folgas e bloqueios; sem Senhas) — branch `salao-ajustes`
+- [x] W4 Ajustes (serviços, pacotes, horário de atendimento, folgas e bloqueios; sem Senhas) — branch `salao-ajustes`
 
 ## 3. Integração (orquestrador)
-- [ ] Revisar o diff de cada branch contra a spec (arquivos permitidos, tokens, alvos de 44px, regras de horário)
-- [ ] Merge das 4 branches na `main`; `npm test && npm run build`
+- [x] Revisar o diff de cada branch contra a spec (arquivos permitidos, tokens, alvos de 44px, regras de horário)
+- [x] Merge das 4 branches na `main`; `npm test && npm run build`
 - [ ] Revisão de UI com a skill `web-design-guidelines`
 - [ ] Teste no navegador com `webapp-testing` (390×844): restaurar a massa; agendar pela sugestão; remarcar; encaixe fora do expediente; pacote consumindo e devolvendo sessão; folga; intervalo entre atendimentos
 - [ ] Corrigir o que aparecer; commit
