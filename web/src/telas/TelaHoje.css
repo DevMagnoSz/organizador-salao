@@ -1,0 +1,5 @@
+.tela-hoje__topo { padding-top: 16px; }
+.tela-hoje__topo .tela__titulo { padding-top: 2px; }
+.tela-hoje__data { font: var(--texto-rotulo); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.tela-hoje__resumo { margin: 12px 4px 16px; font: var(--texto-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tela-hoje .horarios-livres { margin-bottom: 4px; }
