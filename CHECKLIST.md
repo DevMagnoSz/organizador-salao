@@ -43,3 +43,10 @@ Cada uma só mexe nos próprios arquivos; as specs completas estão na conversa 
 - Títulos com a serifa do iPhone (`ui-serif`) em vez da Fraunces: sem fonte baixada, o app funciona offline.
 - Sem nome fixo na saudação (o app não é mais pessoal da Ana).
 - Atendimento não se apaga; cancelado fica no histórico.
+
+## 5. Vídeo de apresentação (`video/apresentacao.mp4`, fora do git)
+- [x] Primeira versão (29 s), gravada do app com a massa de testes
+- [ ] Ocupar a tela inteira: a gravação saía com o app só no canto superior esquerdo (o gravador do Playwright ignora `device_scale_factor`)
+- [ ] Encurtar para 20 s: abertura, Hoje, agendar pela sugestão, Agenda, Finanças (pizza e Ano), encerramento
+- [ ] Conferir os quadros e a duração (`ffprobe`), copiar para `video/apresentacao.mp4`
+- [ ] Guardar o roteiro em `scripts/gravar-video.py` + `npm run video` (massa → servidor → gravação → MP4 H.264 com `libopenh264`)
