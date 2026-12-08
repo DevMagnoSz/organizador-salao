@@ -95,7 +95,7 @@ function baldes(periodo) {
       lista.push({ chave: d, nome: `${Number(d.slice(8))}/${Number(d.slice(5, 7))}` });
     }
   } else {
-    for (let m = periodo.inicio.slice(0, 7); m < periodo.fim.slice(0, 7); m = deslocarMes(m, 1)) {
+    for (let m = periodo.inicio.slice(0, 7); `${m}-01` < periodo.fim; m = deslocarMes(m, 1)) {
       lista.push({ chave: m, nome: nomeMesCurto(m) });
     }
   }

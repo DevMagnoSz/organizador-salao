@@ -1,5 +1,5 @@
 // Massa de dados para testar o app: gera um backup criptografado para restaurar em Ajustes → Restaurar.
-// Datas relativas a hoje, então a massa fica sempre "atual".
+// Datas relativas a hoje, então a massa fica sempre "atual": um ano de atendimentos até 7 dias à frente.
 // Uso: node scripts/gerar-massa.mjs [arquivo de saída] [frase-senha]
 //      (padrão: massa-de-dados.json e a frase "massa-de-testes")
 import { writeFile } from 'node:fs/promises';
@@ -61,6 +61,11 @@ const vendas = [
   validarVendaPacote(venderPacote(pacotes[1], cliente('Juliana').id, diaTexto(diaMais(-10))), clientes),
   validarVendaPacote({ ...venderPacote(pacotes[1], cliente('Renata').id, diaTexto(diaMais(-50))) }, clientes), // vencido
 ];
+// Vendas antigas, para a receita de pacote aparecer ao longo do ano.
+for (const dias of [-330, -260, -190, -120, -85]) vendas.push(validarVendaPacote(venderPacote(pacotes[0], cliente('Carla').id, diaTexto(diaMais(dias))), clientes));
+for (const dias of [-300, -240, -160, -100]) vendas.push(validarVendaPacote(venderPacote(pacotes[1], cliente('Juliana').id, diaTexto(diaMais(dias))), clientes));
+// Movimento por mês (jan…dez): começo de ano fraco, fim de ano forte.
+const MOVIMENTO = [-1, -1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2];
 
 const folgas = [validarFolga({ id: diaTexto(diaMais(4)), motivo: 'Curso de nail design' })];
 const bloqueios = [validarBloqueio({ id: id(), data: diaTexto(diaMais(1)), inicio_min: 15 * 60, fim_min: 16 * 60, motivo: 'Dentista' })];
@@ -68,9 +73,10 @@ const agendamentos = [];
 const minutoAgora = agora.getHours() * 60 + agora.getMinutes();
 const combos = [[maoPe], [esmaltacao], [mao], [pe], [alongamento], [manutencao], [mao, pe], [esmaltacao, pe]];
 
-for (let n = -21; n <= 7; n++) {
+// Um ano de histórico até 7 dias à frente.
+for (let n = -365; n <= 7; n++) {
   const dia = diaTexto(diaMais(n));
-  const quantas = n === 0 ? 5 : 2 + Math.floor(sortear() * 4);
+  const quantas = n === 0 ? 5 : Math.max(1, 2 + Math.floor(sortear() * 4) + MOVIMENTO[Number(dia.slice(5, 7)) - 1] - (n < -180 ? 1 : 0));
   for (let i = 0; i < quantas; i++) {
     const c = escolher(clientes);
     const escolhidos = c === cliente('Carla') ? [manutencao] : c === cliente('Juliana') ? [mao, pe] : escolher(combos);

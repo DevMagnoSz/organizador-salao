@@ -74,3 +74,11 @@ test('comparação: período em curso compara com o mesmo trecho do anterior', (
   assert.equal(periodoDeComparacao(periodoDe('mes', '2026-03-31'), '2026-03-31').periodo.fim, '2026-03-01');
   assert.equal(periodoDeComparacao(dez, '2026-12-07').parcial, true);
 });
+
+test('semestre com comparação parcial não perde o mês do corte', () => {
+  const sem = periodoDe('semestre', '2026-12-07');
+  const anterior = periodoDeComparacao(sem, '2026-12-07').periodo; // 1º semestre cortado no início de junho
+  const r = resumoReceita([ag('x', '2026-06-02', 'concluido', [item('s1', 1000)])], [], anterior);
+  assert.equal(r.total, 1000);
+  assert.equal(r.porTempo.at(-1).chave, '2026-06');
+});
