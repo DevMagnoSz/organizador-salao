@@ -10,7 +10,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
-    "massa": "node scripts/gerar-massa.mjs"
+    "massa": "node scripts/gerar-massa.mjs",
+    "video": ".venv/bin/python scripts/gravar-video.py"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.0",
