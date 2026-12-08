@@ -86,7 +86,7 @@ Cada fase é planejada e mostrada antes de começar, e entrega algo usável.
 - `vite-plugin-pwa` em `injectManifest`, SW próprio em `web/sw.js`. Nesta fase o SW só guarda o app (HTML, JS, CSS, fontes, ícones); a API nunca passa pelo cache. Abrir sem internet mostra o app, mas sem dados — isso é a fase 4.
 - Atualização silenciosa: a versão nova assume na próxima vez que o app abrir. Nada de recarregar no meio de um formulário.
 - Ícone: fundo grafite da paleta Pedra com o círculo de "concluído" — o mesmo gesto do app. Fonte em `web/public/icone.svg`; PNGs 180 (iPhone), 192 e 512 (manifest, também `maskable`).
-- iOS: `apple-touch-icon`, título "Agenda", barra de status `default` (legível nos modos claro e escuro).
+- iOS: `apple-touch-icon`, título "Ateliê", barra de status `default` (legível nos modos claro e escuro).
 - Ajustes ganha "Instalar no iPhone" com o passo a passo, só quando o app ainda está no navegador.
 - O túnel rápido (`cloudflared`) muda de endereço a cada vez, e o ícone instalado fica preso ao endereço. Serve para testar; a instalação definitiva vem com o domínio fixo da fase 5.
 

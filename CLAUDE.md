@@ -1,4 +1,4 @@
-# Agenda do salão
+# Ateliê das Unhas
 
 Agenda de uma manicure (uma única profissional, um único usuário) em PWA, usada no iPhone a partir da tela de início: clientes, serviços, pacotes e, principalmente, o agendamento com cálculo de horários livres. **100% local:** os dados ficam só no aparelho (IndexedDB); não há servidor de aplicação. Ver `docs/plano-app-local.md`.
 

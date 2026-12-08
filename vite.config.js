@@ -14,8 +14,8 @@ export default defineConfig({
       filename: 'sw.js',
       injectManifest: { globPatterns: ['**/*.{js,css,html,woff2,png,svg}'] },
       manifest: {
-        name: 'Agenda do salão',
-        short_name: 'Agenda',
+        name: 'Ateliê das Unhas',
+        short_name: 'Ateliê',
         lang: 'pt-BR',
         start_url: './',
         scope: './',

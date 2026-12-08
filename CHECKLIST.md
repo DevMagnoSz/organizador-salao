@@ -1,4 +1,4 @@
-# Checklist — Agenda do salão
+# Checklist — Ateliê das Unhas
 
 Fonte da verdade do progresso. Marque cada item **ao concluir** (não no fim da sessão).
 Ao retomar: leia `CLAUDE.md` e este arquivo, rode `git worktree list` e `git log --oneline -5`, e continue do primeiro item não marcado.
@@ -34,7 +34,7 @@ Cada uma só mexe nos próprios arquivos; as specs completas estão na conversa 
 - [x] R1 Painel de receita (`TelaReceita`, `GraficoPizza`) — branch `receita-painel`
 - [x] R2 `docs/` atualizado para o app do salão — branch `docs-salao`
 - [x] Revisar, merge, `npm test && npm run build`, teste no navegador (390×844), remover worktrees
-- [ ] Ícone e nome do app: sugestões dadas à usuária, aguardando escolha
+- [x] Ícone e nome do app: "Ateliê das Unhas" (curto "Ateliê"), ícone da unha em vinho e rosa
 
 ## Decisões (adotadas sem perguntar)
 - Abas: Hoje · Agenda · Clientes · Finanças · Ajustes; Serviços, Pacotes, Horário e Folgas ficam em Ajustes.

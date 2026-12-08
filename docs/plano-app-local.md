@@ -1,6 +1,6 @@
 # Arquitetura: app 100% local
 
-O **Agenda do salão** é a agenda de uma manicure (uma profissional, um usuário). Roda como PWA instalado na tela de início do iPhone.
+O **Ateliê das Unhas** é a agenda de uma manicure (uma profissional, um usuário). Roda como PWA instalado na tela de início do iPhone.
 Os dados ficam só no aparelho, no IndexedDB. Não há servidor de aplicação: um host estático com HTTPS (GitHub Pages) só entrega os arquivos para instalar e atualizar.
 
 Para as funcionalidades, ver [funcionalidades.md](funcionalidades.md). Para instalar, ver [publicar-no-iphone.md](publicar-no-iphone.md).

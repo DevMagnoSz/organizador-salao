@@ -61,7 +61,7 @@ Na primeira vez, o comando abre o navegador para fazer login. Para atualizar, ro
 1. Abra o endereço publicado no **Safari** (precisa ser o Safari).
 2. Toque em **Compartilhar** (o quadrado com a seta para cima, na barra de baixo).
 3. Role a lista e toque em **Adicionar à Tela de Início**.
-4. Confira o nome ("Agenda", nome curto do app; o nome completo é "Agenda do salão") e toque em **Adicionar**. O ícone aparece na Tela de Início.
+4. Confira o nome ("Ateliê", nome curto do app; o nome completo é "Ateliê das Unhas") e toque em **Adicionar**. O ícone aparece na Tela de Início.
 5. Abra o app **sempre pelo ícone**: ele abre em tela cheia e funciona sem internet.
 6. Logo no início: **Ajustes → Backup → Fazer backup**, defina a frase-senha e toque em **Salvar → "Salvar em Arquivos"**, de preferência no iCloud Drive.
 
