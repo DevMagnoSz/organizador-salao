@@ -41,7 +41,7 @@ Cada uma só mexe nos próprios arquivos; as specs completas estão na conversa 
 - Pacote = sessões pagas antes com validade em dias; saldo derivado dos atendimentos (cancelado/faltou devolve).
 - Intervalo entre atendimentos (padrão 0) não é cobrado antes do almoço, de bloqueio nem do fim do dia.
 - Títulos com a serifa do iPhone (`ui-serif`) em vez da Fraunces: sem fonte baixada, o app funciona offline.
-- Sem nome fixo na saudação (o app não é mais pessoal da Ana).
+- Sem nome fixo na saudação: o app serve a qualquer profissional.
 - Atendimento não se apaga; cancelado fica no histórico.
 
 ## 5. Vídeo de apresentação (`video/apresentacao.mp4`, fora do git)
