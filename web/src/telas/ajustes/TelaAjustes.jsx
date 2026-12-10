@@ -5,6 +5,8 @@ import './TelaAjustes.css';
 const abertoComoApp = () =>
   navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 
+const android = /Android/i.test(navigator.userAgent);
+
 const megabytes = (bytes) => (bytes / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 
 const SECOES = [['Serviços', 'servicos'], ['Pacotes', 'pacotes'], ['Horário de atendimento', 'expediente'], ['Folgas e bloqueios', 'folgas']];
@@ -31,9 +33,12 @@ export function TelaAjustes({ backup, armazenamento, aoAbrir }) {
 
       {!abertoComoApp() && (
         <section>
-          <h2 className="rotulo">Instalar no iPhone</h2>
+          <h2 className="rotulo">{android ? 'Instalar no celular' : 'Instalar no iPhone'}</h2>
           <p className="ajuda">
-            No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. A agenda abre em tela cheia, como um app.
+            {android
+              ? 'No Chrome, toque em ⋮ e depois em “Instalar app” (ou “Adicionar à tela inicial”).'
+              : 'No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.'}
+            {' '}A agenda abre em tela cheia, como um app.
           </p>
         </section>
       )}
