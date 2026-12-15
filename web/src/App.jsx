@@ -31,6 +31,7 @@ export default function App() {
   const [telaAjustes, setTelaAjustes] = useState('inicio'); // tela em que Ajustes abre
   const [toqueAba, setToqueAba] = useState(0); // tocar na aba atual volta ao começo dela (como no iPhone)
   const [diaSelecionado, setDiaSelecionado] = useState(() => hojeLocal());
+  const [visaoAgenda, setVisaoAgenda] = useState('semana'); // Semana · Mês (fica ao voltar de um atendimento)
   // Formulário de agendamento: null = fechado; { agendamento (null = novo), inicial: { data, inicio_min, servico_id, cliente_id } }
   const [formulario, setFormulario] = useState(null);
   const [detalheId, setDetalheId] = useState(null); // atendimento aberto
@@ -116,6 +117,8 @@ export default function App() {
             clientePorId={salao.clientePorId}
             agora={agora}
             diaSelecionado={diaSelecionado}
+            visao={visaoAgenda}
+            aoMudarVisao={setVisaoAgenda}
             aoSelecionarDia={setDiaSelecionado}
             aoNovoAgendamento={novoAgendamento}
             aoAbrirAgendamento={abrirAgendamento}

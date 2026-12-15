@@ -62,7 +62,7 @@ CSS de cada tela ou componente fica ao lado dele (`TelaHoje.css`).
 6. Navegação por abas: Hoje · Agenda · Clientes · Finanças · Ajustes. O + flutuante (Hoje e Agenda) abre um agendamento: em Hoje, para hoje; em Agenda, no dia selecionado. Tocar na aba em que já está volta ao começo dela.
    - Primeiro uso (sem serviços): o cartão de Hoje explica e tem "Cadastrar serviço", que abre o formulário de serviço em Ajustes.
    - Hoje: "Bom dia/Boa tarde/Boa noite", data, cartão vinho "Próximos horários livres" (serviço + 3 horários; tocar abre o agendamento preenchido), resumo (clientes, R$ previsto, tempo livre) e a linha do dia, com o próximo atendimento em destaque. Atendimentos que já passaram e ainda estão `agendado` mostram "Concluir".
-   - Agenda: faixa da semana (‹ ›, tocar no dia), "Hoje", seletor de data nativo, ocupação do dia e a linha do dia. Folga aparece como "Folga" com o motivo.
+   - Agenda: seletor Semana · Mês (a escolha fica ao voltar de um atendimento). Semana: faixa de 7 dias (‹ ›, tocar no dia). Mês: calendário como no iPhone (domingo a sábado, ‹ › troca de mês e seleciona o dia 1), ponto vinho nos dias com atendimento `agendado` ou `concluido`, dia sem expediente ou de folga em cinza (`semanasDoMes` em `dominio/calendario.js`). Abaixo, nas duas: "Hoje", seletor de data nativo, ocupação do dia e a linha do dia. Folga aparece como "Folga" com o motivo.
    - Ajustes: Serviços, Pacotes, Horário de atendimento, Folgas e bloqueios, Backup, Armazenamento.
 7. Backup e dados: tudo só neste iPhone (ver 8 e 9).
 8. Exclusão de cliente, serviço e pacote é lógica (`deleted_at`).

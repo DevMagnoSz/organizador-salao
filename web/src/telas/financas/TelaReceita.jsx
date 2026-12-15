@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Segmentos } from '../../componentes/financas/Segmentos.jsx';
+import { Segmentos } from '../../componentes/Segmentos.jsx';
 import { GraficoBarras } from '../../componentes/financas/GraficoBarras.jsx';
 import { GraficoColunas } from '../../componentes/financas/GraficoColunas.jsx';
 import { GraficoPizza } from '../../componentes/financas/GraficoPizza.jsx';

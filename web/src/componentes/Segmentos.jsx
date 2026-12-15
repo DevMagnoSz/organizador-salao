@@ -1,6 +1,6 @@
 import './Segmentos.css';
 
-// Botões segmentados acessíveis (período da receita). opcoes = [{ id, nome }].
+// Botões segmentados acessíveis (período da receita, Semana · Mês da agenda). opcoes = [{ id, nome }].
 export function Segmentos({ rotulo, opcoes, valor, aoMudar }) {
   return (
     <div className="segmentos" role="radiogroup" aria-label={rotulo}

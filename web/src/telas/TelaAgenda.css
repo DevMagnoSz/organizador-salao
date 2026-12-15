@@ -39,3 +39,24 @@
 .ocupacao__texto { margin-bottom: 6px; font: var(--texto-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
 .ocupacao__barra { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .ocupacao__preenchimento { height: 100%; border-radius: 99px; background: var(--accent); }
+
+.tela-agenda__visao { margin-bottom: 12px; }
+
+/* Visão Mês: calendário como no iPhone, ponto vinho nos dias com atendimento. */
+.mes { margin: 0 -12px 12px; }
+.mes__topo { display: flex; align-items: center; justify-content: space-between; }
+.mes__nome { font: var(--texto); font-weight: 600; }
+.mes__linha { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
+.mes__linha .semana__letra { padding: 4px 0; }
+.mes__dia {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  width: 100%; min-height: 52px; padding: 4px 0; border: 0; background: none; color: var(--ink);
+  transition: transform var(--transicao-toque);
+}
+.mes__dia:active { transform: scale(.98); }
+.mes__numero { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-variant-numeric: tabular-nums; }
+.mes__dia--hoje .mes__numero { color: var(--accent-texto); font-weight: 700; }
+.mes__dia--sem-expediente .mes__numero { color: var(--muted); }
+.mes__dia[aria-pressed="true"] .mes__numero { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.mes__ponto { width: 6px; height: 6px; border-radius: 50%; }
+.mes__ponto--com { background: var(--accent); }

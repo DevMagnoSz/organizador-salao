@@ -69,3 +69,7 @@ Cada uma só mexe nos próprios arquivos; as specs completas estão na conversa 
 - [x] Finanças = só Receita (sem seletor Receita · Gastos); `variacao` foi para `receita.js`
 - [x] `gastos` e `categorias_gastos` fora de `TABELAS` (não vão no backup; ficam no aparelho, como as tabelas antigas)
 - [x] Massa sem gastos; docs e CLAUDE.md atualizados; teste no navegador sem erros
+
+## 9. Agenda: visão Mês
+- [x] Seletor Semana · Mês; calendário do mês com ponto nos dias com atendimento (`semanasDoMes`, com teste)
+- [x] Teste no navegador: troca de mês, seleção de dia, volta do atendimento mantém Mês, sem rolagem lateral
