@@ -27,7 +27,7 @@
 .receita__numero { font: 600 20px/1.2 var(--fonte); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .receita__detalhe { font: var(--texto-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
 
-/* Os gráficos de gastos ficam sobre o fundo; aqui estão sobre o cartão branco. */
+/* Os gráficos ficam sobre o cartão branco. */
 .receita__cartao .grafico-barras__trilho,
 .receita__cartao .grafico-colunas__coluna { background: var(--bg); }
 

@@ -3,7 +3,6 @@ import { useSalao } from './hooks/useSalao.js';
 import { useAgora } from './hooks/useAgora.js';
 import { useBackup } from './hooks/useBackup.js';
 import { useAtualizacao } from './hooks/useAtualizacao.js';
-import { useFinancas } from './hooks/useFinancas.js';
 import { useArmazenamento } from './hooks/useArmazenamento.js';
 import { hojeLocal } from './dominio/financas.js';
 import { AvisoDesfazer } from './componentes/AvisoDesfazer.jsx';
@@ -16,7 +15,6 @@ import { TelaAgenda } from './telas/TelaAgenda.jsx';
 import { TelaFormularioAgendamento } from './telas/TelaFormularioAgendamento.jsx';
 import { TelaDetalheAgendamento } from './telas/TelaDetalheAgendamento.jsx';
 import { FluxoClientes } from './telas/clientes/FluxoClientes.jsx';
-import { FluxoFinancas } from './telas/financas/FluxoFinancas.jsx';
 import { TelaReceita } from './telas/financas/TelaReceita.jsx';
 import { FluxoAjustes } from './telas/ajustes/FluxoAjustes.jsx';
 import './App.css';
@@ -32,7 +30,6 @@ export default function App() {
   const [aba, setAba] = useState('hoje');
   const [telaAjustes, setTelaAjustes] = useState('inicio'); // tela em que Ajustes abre
   const [toqueAba, setToqueAba] = useState(0); // tocar na aba atual volta ao começo dela (como no iPhone)
-  const [visaoFinancas, setVisaoFinancas] = useState('receita'); // Finanças abre na receita
   const [diaSelecionado, setDiaSelecionado] = useState(() => hojeLocal());
   // Formulário de agendamento: null = fechado; { agendamento (null = novo), inicial: { data, inicio_min, servico_id, cliente_id } }
   const [formulario, setFormulario] = useState(null);
@@ -40,7 +37,6 @@ export default function App() {
   const [clienteAberto, setClienteAberto] = useState(null); // id da cliente aberta na aba Clientes
   const [desfazer, setDesfazer] = useState(null); // { mensagem, acao }
   const [erroDesfazer, setErroDesfazer] = useState('');
-  const financas = useFinancas(aba === 'financas' && salao.situacao === 'pronto');
   const armazenamento = useArmazenamento(aba === 'ajustes');
 
   if (salao.situacao === 'carregando') return null;
@@ -143,33 +139,12 @@ export default function App() {
             aoNovoAgendamento={(clienteId) => novoAgendamento({ cliente_id: clienteId, data: hojeLocal(agora) })}
           />
         )}
-        {aba === 'financas' && visaoFinancas === 'receita' && (
+        {aba === 'financas' && (
           <TelaReceita
             agendamentos={salao.agendamentos}
             vendas={salao.vendas}
             clientePorId={salao.clientePorId}
             agora={agora}
-            aoVerGastos={() => setVisaoFinancas('gastos')}
-          />
-        )}
-        {aba === 'financas' && visaoFinancas === 'gastos' && (
-          <FluxoFinancas
-            aoVerReceita={() => setVisaoFinancas('receita')}
-            gastos={financas.gastos}
-            categorias={financas.categorias}
-            carregado={financas.carregado}
-            erro={financas.erro}
-            agora={agora}
-            aoSalvar={financas.salvar}
-            aoExcluir={financas.excluir}
-            aoSalvarVarios={financas.salvarVarios}
-            aoExcluirParcelas={financas.excluirParcelas}
-            aoRestaurar={financas.restaurar}
-            diaFechamento={financas.diaFechamento}
-            aoMudarFechamento={financas.mudarFechamento}
-            aoSalvarCategoria={financas.salvarCategoria}
-            aoApagarCategoria={financas.apagarCategoria}
-            aoTentarDeNovo={financas.recarregar}
           />
         )}
         {aba === 'ajustes' && (

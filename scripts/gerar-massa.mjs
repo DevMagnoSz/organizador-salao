@@ -4,9 +4,8 @@
 //      (padrão: massa-de-dados.json e a frase "massa-de-testes")
 import { writeFile } from 'node:fs/promises';
 import { criptografarBackup } from '../web/src/dominio/backup.js';
-import { parcelar, somarMeses } from '../web/src/dominio/parcelas.js';
 import {
-  validarAgendamento, validarBloqueio, validarCategoriaGasto, validarCliente, validarExpediente, validarFolga, validarGasto,
+  validarAgendamento, validarBloqueio, validarCliente, validarExpediente, validarFolga,
   validarPacote, validarServico, validarVendaPacote,
 } from '../web/src/dominio/validacao.js';
 import { EXPEDIENTE_PADRAO, sugerirHorarios } from '../web/src/dominio/horarios.js';
@@ -20,7 +19,6 @@ const hoje = `${agora.getFullYear()}-${dois(agora.getMonth() + 1)}-${dois(agora.
 const diaMais = (n) => { const d = new Date(agora); d.setDate(d.getDate() + n); return d; };
 const diaTexto = (d) => `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
 // Dia `dia` do mês deslocado em `meses` a partir deste (limitado ao fim do mês).
-const noMes = (meses, dia) => somarMeses(`${hoje.slice(0, 8)}${dois(dia)}`, meses);
 
 // Sorteio com semente: a mesma massa a cada execução (menos os ids).
 let semente = 42;
@@ -97,86 +95,9 @@ for (let n = -365; n <= 7; n++) {
 agendamentos.push(validarAgendamento({ id: id(), cliente_id: cliente('Bianca').id, data: hoje, inicio_min: 19 * 60 + 15, duracao_min: 45,
   itens: montarItens([mao], [], agendamentos, hoje), status: 'agendado', encaixe: true }, clientes));
 
-// ---------- Categorias ----------
-const categorias = [];
-const categoria = (nome, pai = null, orcamento = null) => {
-  const c = validarCategoriaGasto({ id: id(), nome, pai_id: pai?.id ?? null, orcamento_centavos: orcamento }, categorias);
-  categorias.push(c);
-  return c;
-};
-const casa = categoria('Casa', null, 400_000);
-const aluguel = categoria('Aluguel', casa);
-const contas = categoria('Contas', casa);
-const alimentacao = categoria('Alimentação', null, 150_000); // passa do orçamento
-const mercado = categoria('Mercado', alimentacao);
-const restaurante = categoria('Restaurante', alimentacao);
-const transporte = categoria('Transporte');
-const app = categoria('Aplicativo', transporte);
-const combustivel = categoria('Combustível', transporte);
-const saude = categoria('Saúde', null, 50_000);
-const academia = categoria('Academia', saude);
-const farmacia = categoria('Farmácia', saude);
-const assinaturas = categoria('Assinaturas');
-const streaming = categoria('Streaming', assinaturas);
-const compras = categoria('Compras');
-
-// ---------- Gastos ----------
-const gastos = [];
-const gasto = (dados) => {
-  const g = validarGasto({ id: id(), descricao: '', notas: '', forma_pagamento: 'credito', categoria_id: null, ...dados }, categorias);
-  gastos.push(g);
-  return g;
-};
-
-// Fixos: cada um lançado nos meses `meses` (deslocamento a partir deste mês). Cobre a tela Gastos fixos.
-const fixo = (dados, dia, meses) => {
-  const fixoId = id();
-  for (const m of meses) gasto({ ...dados, data: noMes(m, dia), fixo_id: fixoId });
-};
-fixo({ descricao: 'Aluguel', valor_centavos: 280_000, forma_pagamento: 'pix', categoria_id: aluguel.id }, 5, [-5, -4, -3, -2, -1]); // falta lançar este mês
-fixo({ descricao: 'Condomínio', valor_centavos: 65_000, forma_pagamento: 'pix', categoria_id: casa.id }, 10, [-5, -4, -3, -2, -1, 0]); // já lançado
-fixo({ descricao: 'Luz', valor_centavos: 18_990, forma_pagamento: 'debito', categoria_id: contas.id }, 12, [-3, -2, -1]);
-fixo({ descricao: 'Netflix', valor_centavos: 5_590, categoria_id: streaming.id }, 15, [-5, -4, -3, -2]); // pulou o mês passado
-fixo({ descricao: 'Spotify', valor_centavos: 2_190, categoria_id: streaming.id }, 18, [-4, -3, -2, -1, 0]);
-fixo({ descricao: 'iCloud', valor_centavos: 1_490, categoria_id: assinaturas.id }, 28, [-2, -1]); // categoria principal
-fixo({ descricao: 'Academia', valor_centavos: 12_990, forma_pagamento: 'debito', categoria_id: academia.id }, 31, [-3, -2, -1]); // dia 31: fim do mês
-fixo({ descricao: 'Internet', valor_centavos: 11_990, forma_pagamento: 'debito' }, 20, [-4, -3, -2, -1]); // sem categoria
-// Fixo parado: o histórico fica, sem fixo_id.
-for (const m of [-5, -4, -3]) gasto({ descricao: 'Revista', valor_centavos: 2_990, categoria_id: assinaturas.id, data: noMes(m, 8) });
-
-// Parcelados (crédito).
-for (const p of parcelar(validarGasto({ id: id(), descricao: 'Televisão', valor_centavos: 359_990, forma_pagamento: 'credito',
-  categoria_id: compras.id, data: noMes(-3, 22), notas: 'Loja do shopping' }, categorias), 10)) gasto(p);
-for (const p of parcelar(validarGasto({ id: id(), descricao: 'Tênis de corrida', valor_centavos: 49_900, forma_pagamento: 'credito',
-  categoria_id: saude.id, data: noMes(-1, 3) }, categorias), 3)) gasto(p);
-
-// Do dia a dia: 6 meses até hoje.
-const avulsos = [
-  { descricao: 'Mercado', categoria_id: mercado.id, min: 8_000, max: 45_000, vezes: 5 },
-  { descricao: '', categoria_id: restaurante.id, min: 3_500, max: 18_000, vezes: 6 },
-  { descricao: 'Uber', categoria_id: app.id, min: 1_500, max: 6_500, vezes: 8 },
-  { descricao: 'Posto', categoria_id: combustivel.id, min: 15_000, max: 30_000, vezes: 2 },
-  { descricao: 'Farmácia', categoria_id: farmacia.id, min: 2_000, max: 12_000, vezes: 2 },
-  { descricao: 'Padaria', categoria_id: alimentacao.id, min: 1_200, max: 4_000, vezes: 3 },
-];
-for (let m = -5; m <= 0; m++) {
-  const ultimoDia = m === 0 ? agora.getDate() : 28;
-  for (const a of avulsos) {
-    for (let i = 0; i < a.vezes; i++) {
-      gasto({
-        descricao: a.descricao, categoria_id: a.categoria_id, data: noMes(m, 1 + Math.floor(sortear() * ultimoDia)),
-        valor_centavos: a.min + Math.floor(sortear() * (a.max - a.min)), forma_pagamento: escolher(['debito', 'credito', 'credito', 'pix']),
-      });
-    }
-  }
-}
-gasto({ descricao: 'Esmaltes da coleção nova', valor_centavos: 15_000, data: hoje, forma_pagamento: 'pix' }); // sem categoria
-gasto({ descricao: 'Lançado errado', valor_centavos: 999, data: hoje }).deleted_at = new Date().toISOString(); // excluído
-
 const dados = {
   clientes, servicos, pacotes, pacotes_clientes: vendas, agendamentos, bloqueios, folgas, configuracoes: [expediente],
-  gastos, categorias_gastos: categorias,
 };
 await writeFile(saida, await criptografarBackup(dados, frase));
 console.log(`${saida}: ${clientes.length} clientes, ${servicos.length} serviços, ${pacotes.length} pacotes, ${vendas.length} vendas, `
-  + `${agendamentos.length} atendimentos, ${categorias.length} categorias, ${gastos.length} gastos. Frase-senha: ${frase}`);
+  + `${agendamentos.length} atendimentos. Frase-senha: ${frase}`);

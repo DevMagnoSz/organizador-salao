@@ -91,9 +91,7 @@ Código: `web/src/dominio/pacotes.js`, `web/src/telas/ajustes/TelaPacotes.jsx`.
 
 ## Finanças
 
-A aba abre na visão **Receita**. No topo, o seletor **Receita · Gastos** troca de visão.
-
-### Receita
+Só a receita do salão (os atendimentos concluídos). O app não tem gastos nem finanças pessoais.
 
 Regra em `web/src/dominio/receita.js`, com testes em `receita.test.js`.
 
@@ -112,40 +110,6 @@ Regra em `web/src/dominio/receita.js`, com testes em `receita.test.js`.
 - **Cores dos gráficos** (validadas para daltonismo, nesta ordem): `--serie-1` a `--serie-5`, e `--serie-outros` para "Outros". Os gráficos são CSS puro. O texto nunca usa a cor da série, e a identidade também aparece na legenda.
 
 Código: `web/src/telas/financas/TelaReceita.jsx`.
-
-### Gastos
-
-Gasto do salão: valor (em centavos, nunca ponto flutuante), data, forma de pagamento (débito, crédito ou Pix), categoria, descrição opcional e notas. Sem descrição, a lista mostra o nome da categoria.
-
-- **Tela inicial de Gastos:** seletor de mês, total do mês com variação contra o mês anterior, cartão "Todos" e um cartão por categoria com o total do mês. Botão **Relatório**.
-- **Lista:** agrupada por dia (mais recente primeiro), com o total do dia. Numa categoria com subcategorias, há subtotais por subcategoria no topo.
-- **Categorias:** criadas pela usuária, em dois níveis (categoria › subcategoria). Nome único entre irmãs, sem diferenciar maiúsculas nem acentos. Subcategoria não tem filhas. Apagar uma categoria apaga as subcategorias; os gastos ficam em "Sem categoria".
-- **Seletor de categoria:** no gasto novo, começa com "Mais usadas" (as 3 com mais gastos).
-- **Orçamento:** opcional, só em categoria principal. A barra no cartão fica em vermelho ao passar do limite.
-- **Duplicar:** no formulário de edição, abre um gasto novo igual, com a data de hoje.
-- **Excluir:** lógico, com confirmação de segundo toque. Não há lixeira.
-
-**Parcelado** (só ao criar, no crédito, de 2× a 24×). O valor digitado é o total, dividido em centavos; a 1ª parcela leva a sobra. Uma parcela por mês, no mesmo dia (limitado ao fim do mês). Excluir uma exclui todas.
-
-**Fixo** ("Repetir todo mês").
-- No mês M (até o atual), os fixos lançados antes de M e que faltam em M aparecem como "Lançar N gastos fixos".
-- Lançar copia cada um no mesmo dia, com o mesmo `fixo_id`.
-- O último lançamento de cada `fixo_id` é o modelo.
-- Limite aceito: pular um mês inteiro quebra a sequência.
-
-**Gastos fixos** (tela a partir do cartão da tela inicial, com quantidade e total por mês).
-- Lista agrupada pela categoria, com a subcategoria na linha e o dia do mês em destaque.
-- **+** cria já com "Repetir todo mês". Tocar edita o último lançamento.
-- **×** (ou desmarcar no formulário) para de repetir: tira o `fixo_id` de todos os lançamentos. Os gastos continuam, e há Desfazer.
-
-**Fatura do cartão.** Dia de fechamento (1 a 28), guardado em `localStorage` (`financas.fechamentoCartao`) e fora do backup, por escolha. A fatura atual soma os gastos no crédito do dia seguinte ao fechamento anterior até o fechamento.
-
-**Relatório.**
-- Período Mês ou Ano, com ‹ ›. Agrupa por Categoria, Subcategoria, Pagamento ou Tempo (dias no mês, meses no ano), com filtro de categoria.
-- Gráfico em barras horizontais (valor e %) para grupos, e colunas para tempo.
-- **Exportar CSV** do período e do filtro: separador `;`, valor `1234,56`, BOM UTF-8 (abre direto no Excel ou no Numbers em português).
-
-Código: `web/src/telas/financas/`, regras em `web/src/dominio/financas.js`, `fixos.js`, `parcelas.js`, `csv.js` e `resumoFinancas.js`.
 
 ## Ajustes
 

@@ -150,3 +150,9 @@ export function fatias(itens, maximo = 5) {
   const resto = itens.slice(maximo);
   return [...itens.slice(0, maximo), { chave: 'outros', nome: 'Outros', total: resto.reduce((s, i) => s + i.total, 0) }];
 }
+
+// Variação percentual inteira; null quando não há base de comparação.
+export function variacao(atual, anterior) {
+  if (anterior === 0) return null;
+  return Math.round((atual - anterior) / anterior * 100);
+}

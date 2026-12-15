@@ -90,7 +90,7 @@ O arquivo de backup funciona nos dois: dá para fazer backup num aparelho e rest
 
 ## Massa de testes
 
-Uma massa de dados fictícios (clientes, serviços, pacotes, atendimentos e gastos) para testar o app sem usar os dados reais.
+Uma massa de dados fictícios (clientes, serviços, pacotes e atendimentos) para testar o app sem usar os dados reais.
 
 1. No computador, na raiz do projeto:
    ```

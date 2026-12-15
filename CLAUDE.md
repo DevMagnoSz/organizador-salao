@@ -26,7 +26,7 @@ web/src/
 ├── telas/                    # uma tela por arquivo; recebem dados e callbacks (aoSalvar, aoCancelar) por props, nunca chamam a API
 ├── componentes/              # peças visuais reutilizáveis
 ├── dominio/                  # funções puras (horarios.js, pacotes.js, validacao.js, backup.js) — testáveis com node:test
-├── hooks/                    # useSalao, useFinancas, useBackup: estado e ações
+├── hooks/                    # useSalao, useBackup: estado e ações
 ├── servicos/api.js           # único ponto que lê/grava dados (valida e aplica as regras de integridade)
 ├── servicos/bancoLocal.js    # IndexedDB: abrir, transação, exportar/substituir tudo
 └── estilos/                  # tokens.css (cores), telas.css (peças comuns), formulario.css
@@ -65,27 +65,11 @@ CSS de cada tela ou componente fica ao lado dele (`TelaHoje.css`).
    - Agenda: faixa da semana (‹ ›, tocar no dia), "Hoje", seletor de data nativo, ocupação do dia e a linha do dia. Folga aparece como "Folga" com o motivo.
    - Ajustes: Serviços, Pacotes, Horário de atendimento, Folgas e bloqueios, Backup, Armazenamento.
 7. Backup e dados: tudo só neste iPhone (ver 8 e 9).
-8. Exclusão de cliente, serviço, pacote e gasto é lógica (`deleted_at`).
+8. Exclusão de cliente, serviço e pacote é lógica (`deleted_at`).
 9. Ajustes mostra a data do último backup e alerta após 30 dias sem backup, mostra o uso de espaço (quantidade de registros por tipo e MB); pede ao iOS armazenamento persistente (`navigator.storage.persist()`). Exportar pede frase-senha (mín. 8 caracteres, digitada duas vezes); restaurar substitui tudo, com confirmação de segundo toque. A data do último backup fica em `localStorage`.
    - Versão nova do app: o service worker baixa e espera; o topo mostra "Nova versão disponível." com Atualizar (`hooks/useAtualizacao.js`).
 
-10. Finanças — gastos (aba Finanças, visão Gastos).
-    - Gasto: `id` (UUID do cliente), `valor_centavos` (inteiro > 0, nunca ponto flutuante), `descricao` (opcional; sem ela a lista mostra o nome da categoria), `data` (dia do calendário `AAAA-MM-DD`, sem fuso — exceção à regra de UTC), `forma_pagamento` (`debito` | `credito` | `pix`), `categoria_id`, `notas`, `updated_at`, `deleted_at`. Excluir é lógico, com confirmação de segundo toque; sem lixeira.
-    - Categorias em dois níveis, criadas pela usuária: `categorias_gastos` com `id`, `nome`, `pai_id` (nulo = categoria; preenchido = subcategoria de uma categoria), `updated_at`. Nome único entre irmãs, sem diferenciar maiúsculas nem acentos. Subcategoria não tem filhas. O gasto aponta para categoria ou subcategoria pelo `categoria_id` (referência por id). Apagar categoria apaga as subcategorias; os gastos ficam "Sem categoria" (regras de integridade em `servicos/api.js`).
-    - Tela inicial: seletor de mês (‹ Novembro de 2026 ›), total do mês, cartão "Todos" e um cartão por categoria com o total do mês; botão Relatório. Lista: agrupada por dia (mais recente primeiro) com total do dia; numa categoria com subcategorias, subtotais por subcategoria no topo.
-    - Relatório: período Mês ou Ano (com ‹ ›), agrupar por Categoria · Subcategoria · Pagamento · Tempo (dias no mês, meses no ano), filtro de categoria. Gráfico em CSS puro (sem biblioteca): barras horizontais com valor e % para grupos, colunas para tempo.
-    - Gasto parcelado (só ao criar, no crédito, 2–24×): o valor digitado é o total, dividido em centavos (a 1ª leva a sobra); uma parcela por mês no mesmo dia (limitado ao fim do mês), com `parcelas_id`, `parcela`, `parcelas`. Excluir uma exclui todas.
-    - Gasto fixo ("Repetir todo mês"): `fixo_id`. O último lançamento de cada `fixo_id` é o modelo. No mês M (até o atual), os fixos lançados antes de M que faltam em M aparecem como "Lançar N gastos fixos"; lançar copia no mesmo dia com o mesmo `fixo_id`.
-    - Tela Gastos fixos (cartão na tela inicial com quantidade e total por mês): lista agrupada pela categoria, com a subcategoria na linha e o dia do mês em destaque; + cria já com "Repetir todo mês"; tocar edita o último lançamento; × (ou desmarcar no formulário) para de repetir — tira o `fixo_id` de todos os lançamentos, os gastos continuam; com Desfazer.
-    - Categoria: no gasto novo, o seletor começa com "Mais usadas" (as 3 com mais gastos).
-    - Duplicar (no formulário de edição): abre um novo gasto igual, com data de hoje.
-    - Orçamento: `orcamento_centavos` opcional só em categoria principal; barra no cartão, `--danger` ao passar.
-    - Total do mês com a variação contra o mês anterior.
-    - Fatura do cartão: dia de fechamento (1–28) em `localStorage` (`financas.fechamentoCartao`, fora do backup); total do crédito do dia seguinte ao fechamento anterior até o fechamento.
-    - Relatório exporta CSV do período e filtro (`;`, valor `1234,56`, BOM UTF-8).
-    - Valores sempre em `R$` (`Intl.NumberFormat('pt-BR')`), algarismos tabulares.
-
-11. Finanças — receita (aba Finanças abre na visão Receita; seletor Receita · Gastos no topo). Regra em `dominio/receita.js`, com testes.
+10. Finanças — receita do salão (aba Finanças; só a receita, sem gastos nem finanças pessoais — removidos a pedido; as tabelas antigas `gastos` e `categorias_gastos` ficam no aparelho, fora do app e do backup). Regra em `dominio/receita.js`, com testes.
     - Só conta atendimento `concluido`, no dia do atendimento (`data`). `agendado`, `cancelado` e `faltou` não entram.
     - Item avulso vale o `preco_centavos` gravado no item. Sessão de pacote vale o preço da venda ÷ total de sessões da venda (arredondado por sessão); venda cancelada vale 0. A venda do pacote em si não entra (a receita aparece conforme as sessões são feitas).
     - Períodos: Semana (domingo a sábado) · Mês · Trimestre · Semestre · Ano, com ‹ › e comparação com o período anterior.

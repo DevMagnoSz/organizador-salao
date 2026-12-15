@@ -63,3 +63,9 @@ Cada uma só mexe nos próprios arquivos; as specs completas estão na conversa 
 - [x] Duração vem só dos serviços (campo removido; remarcar sem mexer mantém o tempo gravado)
 - [x] "Cobrar avulso" / "Usar o pacote" por serviço: avulso cobra o preço e não gasta sessão (`montarItens`, com teste)
 - [x] Teste no navegador: pacote válido → Cobrar avulso soma o preço; sem erros de página
+
+## 8. Remover gastos (o app é só do salão)
+- [x] Telas, componentes, hook, regras e validação de gastos/categorias/fixos/parcelas/CSV removidos
+- [x] Finanças = só Receita (sem seletor Receita · Gastos); `variacao` foi para `receita.js`
+- [x] `gastos` e `categorias_gastos` fora de `TABELAS` (não vão no backup; ficam no aparelho, como as tabelas antigas)
+- [x] Massa sem gastos; docs e CLAUDE.md atualizados; teste no navegador sem erros

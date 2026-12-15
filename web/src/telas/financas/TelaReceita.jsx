@@ -4,9 +4,7 @@ import { GraficoBarras } from '../../componentes/financas/GraficoBarras.jsx';
 import { GraficoColunas } from '../../componentes/financas/GraficoColunas.jsx';
 import { GraficoPizza } from '../../componentes/financas/GraficoPizza.jsx';
 import { formatarValor, hojeLocal } from '../../dominio/financas.js';
-import { PERIODOS, deslocarPeriodo, fatias, periodoDe, periodoDeComparacao, resumoReceita } from '../../dominio/receita.js';
-import { variacao } from '../../dominio/resumoFinancas.js';
-import { VISOES_FINANCAS } from './TelaInicioFinancas.jsx';
+import { PERIODOS, deslocarPeriodo, fatias, periodoDe, periodoDeComparacao, resumoReceita, variacao } from '../../dominio/receita.js';
 import './TelaReceita.css';
 
 const percentual = (parte, total) => Math.round((parte / total) * 100);
@@ -21,7 +19,7 @@ function Cartao({ titulo, children }) {
 }
 
 // Painel da receita dos atendimentos concluídos, por período.
-export function TelaReceita({ agendamentos, vendas, clientePorId, agora, aoVerGastos }) {
+export function TelaReceita({ agendamentos, vendas, clientePorId, agora }) {
   const hoje = hojeLocal(agora);
   const [periodo, setPeriodo] = useState(() => periodoDe('mes', hoje));
 
@@ -47,7 +45,6 @@ export function TelaReceita({ agendamentos, vendas, clientePorId, agora, aoVerGa
   return (
     <div className="tela receita">
       <h1 className="tela__titulo">Finanças</h1>
-      <Segmentos rotulo="Mostrar" opcoes={VISOES_FINANCAS} valor="receita" aoMudar={(v) => v === 'gastos' && aoVerGastos()} />
       <div className="receita__periodo">
         <Segmentos rotulo="Período" opcoes={PERIODOS} valor={periodo.tipo} aoMudar={mudarTipo} />
         <div className="receita__navegacao">

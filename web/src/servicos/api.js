@@ -4,7 +4,7 @@ import { listar, ler, gravar, apagar, transacao, comoPromessa, exportarTudo } fr
 import { EXPEDIENTE_PADRAO, TEXTO_MOTIVO, motivoOcupado, ocupaHorario } from '../dominio/horarios.js';
 import { pacoteValido, saldoDoPacote } from '../dominio/pacotes.js';
 import {
-  ErroValidacao, validarId, validarCategoriaGasto, validarGasto, validarCliente, validarServico, validarPacote,
+  ErroValidacao, validarId, validarCliente, validarServico, validarPacote,
   validarVendaPacote, validarAgendamento, validarBloqueio, validarFolga, validarExpediente,
 } from '../dominio/validacao.js';
 
@@ -99,56 +99,6 @@ export async function salvarFolgas(lista) {
 export const apagarFolga = (dia) => apagar('folgas', dia);
 
 export const salvarExpediente = (expediente) => gravar('configuracoes', validarExpediente(expediente));
-
-// Finanças
-export async function listarGastos() {
-  return ativos(await listar('gastos'))
-    .sort((a, b) => b.data.localeCompare(a.data) || b.updated_at.localeCompare(a.updated_at));
-}
-
-export async function salvarGasto(gasto) {
-  return gravar('gastos', validarGasto(gasto, await listar('categorias_gastos')));
-}
-
-export const excluirGasto = (id) => excluirLogicamente('gastos', id);
-
-// Vários de uma vez (parcelas, fixos lançados, desfazer): tudo grava ou nada grava.
-export async function salvarGastos(lista) {
-  const categorias = await listar('categorias_gastos');
-  const validados = lista.map((g) => validarGasto(g, categorias));
-  await transacao(['gastos'], 'readwrite', ({ gastos }) => { for (const g of validados) gastos.put(g); });
-  return validados;
-}
-
-// Excluir uma parcela exclui todas do mesmo parcelamento. Devolve as excluídas (para Desfazer).
-export async function excluirParcelas(parcelasId) {
-  validarId(parcelasId);
-  const agora = agoraIso();
-  return transacao(['gastos'], 'readwrite', async ({ gastos }) => {
-    const alvo = (await comoPromessa(gastos.getAll())).filter((g) => g.parcelas_id === parcelasId && !g.deleted_at);
-    for (const g of alvo) gastos.put({ ...g, deleted_at: agora, updated_at: agora });
-    return alvo;
-  });
-}
-
-export const listarCategoriasGastos = async () => (await listar('categorias_gastos')).sort(porNome('nome'));
-
-export async function salvarCategoriaGasto(categoria) {
-  return gravar('categorias_gastos', validarCategoriaGasto(categoria, await listar('categorias_gastos')));
-}
-
-// Apagar categoria apaga as subcategorias; os gastos delas ficam "Sem categoria".
-export async function apagarCategoriaGasto(id) {
-  validarId(id);
-  await transacao(['categorias_gastos', 'gastos'], 'readwrite', async ({ categorias_gastos, gastos }) => {
-    const apagadas = new Set([id]);
-    for (const c of await comoPromessa(categorias_gastos.getAll())) if (c.pai_id === id) apagadas.add(c.id);
-    for (const g of await comoPromessa(gastos.getAll())) {
-      if (apagadas.has(g.categoria_id)) gastos.put({ ...g, categoria_id: null });
-    }
-    for (const c of apagadas) categorias_gastos.delete(c);
-  });
-}
 
 // Ajustes: quantos registros ativos há em cada tabela.
 export async function contarRegistros() {

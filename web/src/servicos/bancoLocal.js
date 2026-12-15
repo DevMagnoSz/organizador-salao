@@ -1,11 +1,10 @@
 // IndexedDB nativo (sem Dexie: menos código baixado e na memória). Uma tabela por tipo de registro, chave "id".
 // ponytail: listar() lê a tabela inteira; com dezenas de milhares de registros, trocar por índice e cursor.
 const NOME = 'organizador';
-// Tabelas que o app usa (e que vão no backup). As antigas (atividades, senhas, grupos_senhas) continuam
+// Tabelas que o app usa (e que vão no backup). As antigas (atividades, senhas, grupos_senhas, gastos, categorias_gastos) continuam
 // no aparelho de quem já usava a versão anterior, mas o app não lê nem copia mais.
 export const TABELAS = [
   'clientes', 'servicos', 'pacotes', 'pacotes_clientes', 'agendamentos', 'bloqueios', 'folgas', 'configuracoes',
-  'gastos', 'categorias_gastos',
 ];
 
 let aberto;

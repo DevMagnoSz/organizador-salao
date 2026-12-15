@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { periodoDe, deslocarPeriodo, periodoDeComparacao, lancamentos, resumoReceita, fatias } from './receita.js';
+import { periodoDe, deslocarPeriodo, periodoDeComparacao, lancamentos, resumoReceita, fatias, variacao } from './receita.js';
 
 const venda = { id: 'v1', preco_centavos: 30000, cancelado: false, itens: [{ servico_id: 's2', quantidade: 4 }] };
 const item = (servico_id, preco_centavos, pacote_cliente_id = null) => ({ servico_id, nome: servico_id, duracao_min: 45, preco_centavos, pacote_cliente_id });
@@ -81,4 +81,10 @@ test('semestre com comparação parcial não perde o mês do corte', () => {
   const r = resumoReceita([ag('x', '2026-06-02', 'concluido', [item('s1', 1000)])], [], anterior);
   assert.equal(r.total, 1000);
   assert.equal(r.porTempo.at(-1).chave, '2026-06');
+});
+
+test('variacao compara com o período anterior', () => {
+  assert.equal(variacao(112, 100), 12);
+  assert.equal(variacao(92, 100), -8);
+  assert.equal(variacao(50, 0), null);
 });

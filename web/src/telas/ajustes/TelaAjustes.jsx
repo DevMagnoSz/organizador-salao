@@ -10,10 +10,10 @@ const android = /Android/i.test(navigator.userAgent);
 const megabytes = (bytes) => (bytes / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 
 const SECOES = [['Serviços', 'servicos'], ['Pacotes', 'pacotes'], ['Horário de atendimento', 'expediente'], ['Folgas e bloqueios', 'folgas']];
-const CONTAGENS = [['Clientes', 'clientes'], ['Agendamentos', 'agendamentos'], ['Serviços', 'servicos'], ['Pacotes', 'pacotes'], ['Gastos', 'gastos']];
+const CONTAGENS = [['Clientes', 'clientes'], ['Agendamentos', 'agendamentos'], ['Serviços', 'servicos'], ['Pacotes', 'pacotes']];
 
 // backup: { ultimoBackup, protegido, gerarArquivo, salvarArquivo, restaurar } (hooks/useBackup.js)
-// armazenamento: null (carregando) ou { contagem: { clientes, agendamentos, servicos, pacotes, gastos }, bytes: number|null }
+// armazenamento: null (carregando) ou { contagem: { clientes, agendamentos, servicos, pacotes }, bytes: number|null }
 // aoAbrir(secao): 'servicos' | 'pacotes' | 'expediente' | 'folgas'
 export function TelaAjustes({ backup, armazenamento, aoAbrir }) {
   return (

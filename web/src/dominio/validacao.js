@@ -8,7 +8,6 @@ export class ErroValidacao extends Error {
 
 const falhar = (mensagem) => { throw new ErroValidacao(mensagem); };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const FORMAS = ['debito', 'credito', 'pix'];
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
 const mesmoNome = (a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }) === 0;
 
@@ -167,43 +166,4 @@ export function validarExpediente(dados) {
   });
   if (![5, 10, 15, 20, 30].includes(dados.passo_min)) falhar('Passo da agenda inválido.');
   return { id: 'expediente', semana, passo_min: dados.passo_min, intervalo_min: inteiro(dados.intervalo_min ?? 0, 0, 60, 'Intervalo entre 0 e 60 min.'), updated_at: carimbo(dados) };
-}
-
-export function validarCategoriaGasto(dados, categorias) {
-  const id = validarId(dados.id);
-  const nome = nomeObrigatorio(dados.nome, 'nome da categoria', 60);
-  const pai_id = idOpcional(dados.pai_id, 'Categoria não encontrada.');
-  if (pai_id) {
-    if (pai_id === id) falhar('Categoria não pode ser subcategoria dela mesma.');
-    const pai = categorias.find((c) => c.id === pai_id) ?? falhar('Categoria não encontrada.');
-    if (pai.pai_id !== null || categorias.some((c) => c.pai_id === id)) falhar('Subcategoria não pode ter subcategorias.');
-  }
-  if (categorias.some((c) => c.id !== id && c.pai_id === pai_id && mesmoNome(c.nome, nome))) {
-    falhar('Já existe uma categoria com esse nome.');
-  }
-  // Orçamento mensal: só em categoria principal.
-  const orcamento = dados.orcamento_centavos ?? null;
-  if (orcamento !== null && (!Number.isInteger(orcamento) || orcamento < 1 || orcamento > 10_000_000_000)) falhar('Orçamento inválido.');
-  return { id, nome, pai_id, orcamento_centavos: pai_id ? null : orcamento, updated_at: carimbo(dados) };
-}
-
-export function validarGasto(dados, categorias) {
-  const valor = dados.valor_centavos;
-  if (!Number.isInteger(valor) || valor < 1 || valor > 10_000_000_000) falhar('Informe um valor maior que zero.');
-  if (!FORMAS.includes(dados.forma_pagamento)) falhar('Forma de pagamento inválida.');
-  const dia = diaValido(dados.data);
-  const categoria_id = idOpcional(dados.categoria_id, 'Categoria não encontrada.');
-  if (categoria_id && !categorias.some((c) => c.id === categoria_id)) falhar('Categoria não encontrada.');
-  const fixo_id = idOpcional(dados.fixo_id, 'Gasto fixo inválido.');
-  // Parcelas: as três juntas ou nenhuma.
-  const parcelas_id = idOpcional(dados.parcelas_id, 'Parcelamento inválido.');
-  const { parcela = null, parcelas = null } = dados;
-  if (parcelas_id ? !(Number.isInteger(parcelas) && parcelas >= 2 && parcelas <= 24 && Number.isInteger(parcela)
-    && parcela >= 1 && parcela <= parcelas) : parcela !== null || parcelas !== null) falhar('Parcelamento inválido.');
-  return {
-    id: validarId(dados.id), descricao: texto('descricao', dados.descricao, 200), valor_centavos: valor, data: dia,
-    forma_pagamento: dados.forma_pagamento, categoria_id, notas: texto('notas', dados.notas, 2000),
-    fixo_id, parcelas_id, parcela, parcelas,
-    updated_at: carimbo(dados), deleted_at: null,
-  };
 }

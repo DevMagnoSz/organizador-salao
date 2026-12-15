@@ -9,10 +9,10 @@ Para as funcionalidades, ver [funcionalidades.md](funcionalidades.md). Para inst
 
 1. **Sem login e sem notificações.** A proteção é o bloqueio do iPhone. Não há lembretes automáticos; o lembrete à cliente sai pelo WhatsApp, com um toque.
 2. **IndexedDB nativo** em vez de Dexie, para baixar e carregar menos JS.
-3. **Carimbos em UTC** (`updated_at`, ISO 8601). Dia do atendimento e dia do gasto são `AAAA-MM-DD` no calendário local; horário é minutos desde 00:00.
+3. **Carimbos em UTC** (`updated_at`, ISO 8601). Dia do atendimento é `AAAA-MM-DD` no calendário local; horário é minutos desde 00:00.
 4. **Backup comprimido e criptografado.** O arquivo `.json` passa por gzip (`CompressionStream`) e AES-GCM, com chave PBKDF2 (600 000 iterações, SHA-256) da frase-senha. Sal e IV vão no próprio arquivo. Código em `web/src/dominio/backup.js`.
 5. **Restaurar substitui tudo.** Um aparelho só, sem mesclar, com confirmação de segundo toque.
-6. **Service worker só guarda o app.** Nenhum dado de cliente ou gasto passa por ele.
+6. **Service worker só guarda o app.** Nenhum dado de cliente passa por ele.
 7. **Sem biblioteca de componentes.** CSS puro com variáveis (`web/src/estilos/tokens.css`).
 
 ## Dados no aparelho
@@ -29,10 +29,8 @@ Para as funcionalidades, ver [funcionalidades.md](funcionalidades.md). Para inst
 | `bloqueios` | Trechos de um dia fechados |
 | `folgas` | Dias inteiros fechados (id = o dia) |
 | `configuracoes` | Horário de atendimento (id `expediente`) |
-| `gastos` | Gastos do salão |
-| `categorias_gastos` | Categorias e subcategorias de gastos |
 
-Exclusão de cliente, serviço, pacote e gasto é lógica (`deleted_at`). Atendimento não se apaga: cancelado fica no histórico.
+Exclusão de cliente, serviço e pacote é lógica (`deleted_at`). Atendimento não se apaga: cancelado fica no histórico.
 A regra de integridade fica em `web/src/servicos/api.js`, o único ponto que lê e grava dados. As telas e os hooks só chamam esse arquivo.
 
 Saldo de pacote e receita não são gravados: são calculados a partir dos atendimentos e das vendas.
