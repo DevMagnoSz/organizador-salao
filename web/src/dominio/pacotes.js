@@ -34,14 +34,15 @@ export function saldoDoPacote(venda, agendamentos, ignorarId = null) {
 
 // Monta os itens do atendimento a partir dos serviços escolhidos. Cada serviço usa uma sessão de um
 // pacote válido do cliente no dia (o que vence antes primeiro); sem saldo, cobra o preço do serviço.
-export function montarItens(servicosEscolhidos, vendasDoCliente, agendamentos, dia, ignorarId = null) {
+// avulsos: ids de serviço que a cliente quer pagar à parte, sem gastar sessão do pacote.
+export function montarItens(servicosEscolhidos, vendasDoCliente, agendamentos, dia, ignorarId = null, avulsos = new Set()) {
   const restantes = new Map(); // `${venda}:${servico}` → sessões livres
   const validas = vendasDoCliente.filter((v) => pacoteValido(v, dia)).sort((a, b) => a.fim.localeCompare(b.fim));
   for (const v of validas) {
     for (const s of saldoDoPacote(v, agendamentos, ignorarId)) restantes.set(`${v.id}:${s.servico_id}`, s.restantes);
   }
   return servicosEscolhidos.map((servico) => {
-    const venda = validas.find((v) => (restantes.get(`${v.id}:${servico.id}`) ?? 0) > 0);
+    const venda = !avulsos.has(servico.id) && validas.find((v) => (restantes.get(`${v.id}:${servico.id}`) ?? 0) > 0);
     if (venda) restantes.set(`${venda.id}:${servico.id}`, restantes.get(`${venda.id}:${servico.id}`) - 1);
     return {
       servico_id: servico.id,

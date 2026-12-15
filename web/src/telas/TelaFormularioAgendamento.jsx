@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { TEXTO_MOTIVO, eFolga, formatarDuracao, formatarMinutos, motivoOcupado, paraMinutos, sugerirHorarios } from '../dominio/horarios.js';
 import { montarItens, somarDuracao, somarPreco } from '../dominio/pacotes.js';
 import { formatarValor, hojeLocal, rotuloDia } from '../dominio/financas.js';
@@ -36,8 +36,7 @@ export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes,
   const [data, setData] = useState(agendamento?.data ?? inicial.data ?? hoje);
   // Em edição, os itens originais valem até a usuária mexer em cliente, serviços ou dia.
   const [mexeu, setMexeu] = useState(false);
-  const [duracaoManual, setDuracaoManual] = useState(edicao && agendamento.duracao_min !== somarDuracao(agendamento.itens));
-  const [duracaoTexto, setDuracaoTexto] = useState(edicao ? String(agendamento.duracao_min) : '');
+  const [avulsos, setAvulsos] = useState(() => new Set()); // serviços pagos à parte, sem gastar sessão do pacote
   const [inicio, setInicio] = useState(agendamento?.inicio_min ?? inicial.inicio_min ?? null);
   const [encaixe, setEncaixe] = useState(agendamento?.encaixe === true);
   const [observacoes, setObservacoes] = useState(agendamento?.observacoes ?? '');
@@ -54,11 +53,14 @@ export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes,
   const vendasDaCliente = vendas.filter((v) => v.cliente_id === clienteId);
   const itens = edicao && !mexeu
     ? agendamento.itens
-    : montarItens(escolhidosCompletos, vendasDaCliente, dados.agendamentos, data, agendamento?.id);
+    : montarItens(escolhidosCompletos, vendasDaCliente, dados.agendamentos, data, agendamento?.id, avulsos);
+  // Serviços que teriam sessão de pacote disponível (para oferecer "Cobrar avulso" / "Usar o pacote").
+  const comPacote = new Set(montarItens(escolhidosCompletos, vendasDaCliente, dados.agendamentos, data, agendamento?.id)
+    .filter((i) => i.pacote_cliente_id).map((i) => i.servico_id));
   const soma = somarDuracao(itens);
-  const duracaoCampo = duracaoManual ? duracaoTexto : soma ? String(soma) : '';
-  const duracao = Number(duracaoCampo);
-  const duracaoValida = duracaoCampo !== '' && Number.isInteger(duracao) && duracao >= 5 && duracao <= 720 && (!duracaoManual || duracao % 5 === 0);
+  // O tempo vem do cadastro de cada serviço; remarcar sem mexer nos serviços mantém o tempo gravado.
+  const duracao = edicao && !mexeu ? agendamento.duracao_min : soma;
+  const duracaoValida = duracao >= 5 && duracao <= 720;
 
   const listaServicos = servicos.filter((s) => s.ativo !== false || escolhidos.includes(s.id));
   const ignorarId = agendamento?.id ?? null;
@@ -78,6 +80,11 @@ export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes,
       setEncaixe(false);
     }
   }, [data, duracao, duracaoValida, escolhidos.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function alternarAvulso(id) {
+    setMexeu(true);
+    setAvulsos((atual) => { const novo = new Set(atual); if (novo.has(id)) novo.delete(id); else novo.add(id); return novo; });
+  }
 
   function alternarServico(id) {
     setMexeu(true);
@@ -130,7 +137,7 @@ export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes,
     if (!cliente || cliente === NOVA) return setErro('Escolha a cliente.');
     if (itens.length === 0) return setErro('Escolha ao menos um serviço.');
     if (!data) return setErro('Informe o dia.');
-    if (!duracaoValida) return setErro('Duração entre 5 min e 12 h, de 5 em 5 minutos.');
+    if (!duracaoValida) return setErro('O atendimento precisa ter até 12 h.');
     if (inicio === null) return setErro('Escolha o horário.');
     if (passaDaMeiaNoite) return setErro('O atendimento precisa terminar até 24:00.');
     if (ocupado && !encaixe) return setErro('Marque "Encaixar mesmo assim" para usar esse horário.');
@@ -208,7 +215,8 @@ export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes,
             const item = itens.find((i) => i.servico_id === s.id);
             const venda = item?.pacote_cliente_id && vendas.find((v) => v.id === item.pacote_cliente_id);
             return (
-              <label key={s.id} className="agendamento__servico">
+              <Fragment key={s.id}>
+              <label className="agendamento__servico">
                 <input type="checkbox" checked={escolhidos.includes(s.id)} onChange={() => alternarServico(s.id)} />
                 <span className="agendamento__servico-nome">
                   {s.nome}
@@ -218,22 +226,21 @@ export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes,
                   {venda ? `pacote “${venda.nome}”` : formatarValor(s.preco_centavos)}
                 </span>
               </label>
+              {escolhidos.includes(s.id) && comPacote.has(s.id) && (
+                <div className="agendamento__pacote">
+                  <span>{venda ? 'Usando 1 sessão do pacote.' : 'Avulso: não usa o pacote.'}</span>
+                  <button type="button" className="botao-texto" onClick={() => alternarAvulso(s.id)}>
+                    {venda ? 'Cobrar avulso' : 'Usar o pacote'}
+                  </button>
+                </div>
+              )}
+              </Fragment>
             );
           })}
           {itens.length > 0 && (
             <p className="agendamento__total numero">Total: {formatarDuracao(soma)} · {formatarValor(somarPreco(itens))}</p>
           )}
         </fieldset>
-
-        {(itens.length > 0 || duracaoManual) && (
-          <Campo id="campo-duracao" rotulo="Duração (min)">
-            <input id="campo-duracao" name="duracao" type="number" inputMode="numeric" step="5" min="5" max="720"
-              value={duracaoCampo} onChange={(e) => { setDuracaoManual(true); setDuracaoTexto(e.target.value); }} />
-          </Campo>
-        )}
-        {duracaoManual && (
-          <button type="button" className="botao-texto agendamento__usar-soma" onClick={() => setDuracaoManual(false)}>Usar soma dos serviços</button>
-        )}
 
         <Campo id="campo-dia" rotulo="Dia">
           <div className="agendamento__dia">
@@ -249,7 +256,7 @@ export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes,
 
         <section className="agendamento__horarios" aria-labelledby="titulo-horario">
           <h2 id="titulo-horario" className="rotulo-grupo">Horário</h2>
-          {!duracaoValida && <p className="ajuda">{itens.length ? 'Informe a duração para ver os horários.' : 'Escolha o serviço para ver os horários livres.'}</p>}
+          {!duracaoValida && <p className="ajuda">{itens.length ? 'O atendimento passa de 12 h.' : 'Escolha o serviço para ver os horários livres.'}</p>}
           {duracaoValida && sugestoes.length === 0 && (
             <p className="ajuda">Nenhum horário livre para {formatarDuracao(duracao)} neste dia.</p>
           )}

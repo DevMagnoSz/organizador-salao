@@ -23,7 +23,6 @@
 .agendamento__servico-preco { flex: none; max-width: 45%; text-align: right; font: var(--texto-meta); color: var(--muted); }
 .agendamento__total { margin: 8px 4px 0; font-weight: 600; }
 
-.agendamento__usar-soma { justify-self: start; }
 
 .agendamento__dia { display: flex; align-items: center; gap: 12px; }
 .agendamento__dia input { flex: 1; min-width: 0; }
@@ -39,3 +38,12 @@
 
 .agendamento__encaixe { display: grid; gap: 8px; }
 .agendamento__encaixe .agendamento__servico { border-radius: var(--raio-cartao); }
+
+/* Serviço com sessão de pacote: escolher entre usar o pacote ou cobrar à parte. */
+.agendamento__pacote {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 8px 0 52px; background: var(--surface); border-top: 1px solid var(--line);
+  font: var(--texto-meta); color: var(--muted);
+}
+.agendamento__pacote + .agendamento__servico { border-top: 1px solid var(--line); }
+.agendamento__pacote .botao-texto { flex: none; white-space: nowrap; }

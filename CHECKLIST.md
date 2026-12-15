@@ -58,3 +58,8 @@ Cada uma só mexe nos próprios arquivos; as specs completas estão na conversa 
 - [x] Horário de atendimento: "período" no lugar de "faixa", "Sugerir horários a cada", botão Salvar embaixo
 - [x] Tocar na aba atual volta ao começo dela
 - [x] Teste no navegador (390×844): cadastro automático, agendar com cliente nova, primeiro uso, sem erros de página
+
+## 7. Agendamento sem campo de duração + serviço avulso com pacote
+- [x] Duração vem só dos serviços (campo removido; remarcar sem mexer mantém o tempo gravado)
+- [x] "Cobrar avulso" / "Usar o pacote" por serviço: avulso cobra o preço e não gasta sessão (`montarItens`, com teste)
+- [x] Teste no navegador: pacote válido → Cobrar avulso soma o preço; sem erros de página

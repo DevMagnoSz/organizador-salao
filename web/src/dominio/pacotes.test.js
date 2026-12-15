@@ -32,6 +32,12 @@ test('montarItens usa o pacote enquanto houver saldo e cobra o resto', () => {
   ]);
 });
 
+test('montarItens cobra avulso o serviço marcado, sem gastar sessão', () => {
+  const itens = montarItens([gel, pe], [venda], [], '2026-12-10', null, new Set(['gel']));
+  assert.deepEqual(itens.map((i) => [i.servico_id, i.pacote_cliente_id, i.preco_centavos]), [['gel', null, 12000], ['pe', null, 4000]]);
+  assert.equal(saldoDoPacote(venda, [{ id: 'x', status: 'agendado', itens }])[0].restantes, 4);
+});
+
 test('montarItens ignora pacote vencido e prefere o que vence antes', () => {
   assert.equal(montarItens([gel], [venda], [], '2027-02-01')[0].pacote_cliente_id, null);
   const outra = { ...venderPacote(pacote, 'cli', '2026-11-20', () => 'v0') };

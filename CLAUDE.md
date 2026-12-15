@@ -51,11 +51,12 @@ CSS de cada tela ou componente fica ao lado dele (`TelaHoje.css`).
    - Venda (`pacotes_clientes`): cópia do pacote no dia da venda — `cliente_id`, `pacote_id`, `nome`, `itens`, `preco_centavos`, `inicio`, `fim` (= início + validade, exclusivo), `cancelado`. Editar o pacote não muda vendas.
    - Saldo derivado (nunca gravado): cada item de atendimento com `pacote_cliente_id` usa uma sessão enquanto o atendimento for `agendado` ou `concluido`; cancelar ou "faltou" devolve.
    - No agendamento, cada serviço usa automaticamente uma sessão de um pacote válido da cliente no dia (o que vence antes primeiro), com preço 0; sem saldo, cobra o preço do serviço e o formulário avisa.
+   - Avulso mesmo com pacote: no serviço que usaria sessão, "Cobrar avulso" cobra o preço do serviço e não gasta sessão ("Usar o pacote" desfaz). Regra em `montarItens(…, avulsos)`.
 5. **Agendamento** (`agendamentos`): `id`, `cliente_id`, `data`, `inicio_min`, `duracao_min`, `itens` [`{servico_id, nome, duracao_min, preco_centavos, pacote_cliente_id}`] (cópia do serviço no momento), `status` (`agendado` → `concluido` | `cancelado` | `faltou`), `encaixe`, `observacoes`, `updated_at`.
-   - Duração = soma dos serviços, editável (de 5 em 5) para clientes mais demoradas. Preço = soma dos itens.
+   - Duração = soma dos tempos cadastrados nos serviços (não se digita no agendamento; remarcar sem mexer nos serviços mantém a gravada). Preço = soma dos itens.
    - Fluxo: cliente (ou cadastrar na hora, só nome e telefone) → serviços → dia → horário sugerido em destaque (ou "Outro horário") → "Agendar horário" (botão grande no fim do formulário; "Salvar" no topo faz o mesmo).
    - Cliente nova no agendamento: com nome e telefone completo (10–11 números), 5 s depois da última tecla ela é cadastrada sozinha e já fica escolhida ("Cliente cadastrada e escolhida."). "Cadastrar agora" não espera; "Agendar horário" com a cliente ainda não cadastrada cadastra junto.
-   - Duração só aparece depois de escolher um serviço. Erro do formulário leva a tela até a mensagem.
+   - Erro do formulário leva a tela até a mensagem.
    - Detalhe: Concluir, Faltou, Cancelar (confirmação de segundo toque), Remarcar (abre o formulário), WhatsApp da cliente (mensagem de confirmação pronta com dia, hora e serviços). Mudança de status mostra "… · Desfazer" por 5 s.
    - Não se apaga atendimento: cancelado fica no histórico.
 6. Navegação por abas: Hoje · Agenda · Clientes · Finanças · Ajustes. O + flutuante (Hoje e Agenda) abre um agendamento: em Hoje, para hoje; em Agenda, no dia selecionado. Tocar na aba em que já está volta ao começo dela.
