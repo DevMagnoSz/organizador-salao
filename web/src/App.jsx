@@ -30,6 +30,8 @@ export default function App() {
   const atualizacao = useAtualizacao();
   const agora = useAgora();
   const [aba, setAba] = useState('hoje');
+  const [telaAjustes, setTelaAjustes] = useState('inicio'); // tela em que Ajustes abre
+  const [toqueAba, setToqueAba] = useState(0); // tocar na aba atual volta ao começo dela (como no iPhone)
   const [visaoFinancas, setVisaoFinancas] = useState('receita'); // Finanças abre na receita
   const [diaSelecionado, setDiaSelecionado] = useState(() => hojeLocal());
   // Formulário de agendamento: null = fechado; { agendamento (null = novo), inicial: { data, inicio_min, servico_id, cliente_id } }
@@ -99,7 +101,7 @@ export default function App() {
       {salao.erro && <p role="alert" className="aviso">{salao.erro}</p>}
       {erroDesfazer && <p role="alert" className="aviso">{erroDesfazer}</p>}
       {atualizacao.disponivel && <AvisoAtualizacao aoAtualizar={atualizacao.atualizar} />}
-      <div className="casca__tela">
+      <div className="casca__tela" key={toqueAba}>
         {aba === 'hoje' && (
           <TelaHoje
             dados={salao.dados}
@@ -108,6 +110,7 @@ export default function App() {
             agora={agora}
             aoNovoAgendamento={novoAgendamento}
             aoAbrirAgendamento={abrirAgendamento}
+            aoCadastrarServicos={() => { setTelaAjustes('formServico'); setAba('ajustes'); }}
           />
         )}
         {aba === 'agenda' && (
@@ -171,6 +174,7 @@ export default function App() {
         )}
         {aba === 'ajustes' && (
           <FluxoAjustes
+            telaInicial={telaAjustes}
             backup={backup}
             armazenamento={armazenamento}
             servicos={salao.servicos}
@@ -198,7 +202,7 @@ export default function App() {
           />
         )}
       </div>
-      <BarraAbas abaAtual={aba} aoMudarAba={(nova) => { if (nova !== 'clientes') setClienteAberto(null); setAba(nova); }} />
+      <BarraAbas abaAtual={aba} aoMudarAba={(nova) => { if (nova !== 'clientes') setClienteAberto(null); setTelaAjustes('inicio'); if (nova === aba) setToqueAba((n) => n + 1); setAba(nova); }} />
       {desfazer && <AvisoDesfazer mensagem={desfazer.mensagem} aoDesfazer={desfazer.acao} aoFechar={() => setDesfazer(null)} />}
     </div>
   );

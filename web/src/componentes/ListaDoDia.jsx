@@ -84,7 +84,7 @@ export function ListaDoDia({ dia, dados, servicos, clientePorId, agoraMin, aoAbr
         const texto = (
           <>
             <span className="numero">{formatarMinutos(item.inicio)} · livre {formatarDuracao(item.minutos)}</span>
-            <span>{cabe ? `cabe ${cabe.nome}` : 'curta demais'}</span>
+            <span>{cabe ? `cabe ${cabe.nome}` : servicos.length ? 'curta demais' : ''}</span>
           </>
         );
         return (

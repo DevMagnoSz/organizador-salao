@@ -9,8 +9,8 @@ import { TelaFolgas } from './TelaFolgas.jsx';
 
 // Navegação interna de Ajustes: uma tela por vez. Os `ao…` vêm de hooks/useSalao.js e devolvem Promise;
 // se lançarem, o formulário mostra a mensagem e mantém o que foi digitado.
-export function FluxoAjustes({ backup, armazenamento, servicos, pacotes, expediente, folgas, bloqueios, agendamentos, agora, aoSalvarServico, aoExcluirServico, aoSalvarPacote, aoExcluirPacote, aoSalvarExpediente, aoSalvarFolgas, aoApagarFolga, aoSalvarBloqueio, aoApagarBloqueio }) {
-  const [tela, setTela] = useState('inicio');
+export function FluxoAjustes({ telaInicial = 'inicio', backup, armazenamento, servicos, pacotes, expediente, folgas, bloqueios, agendamentos, agora, aoSalvarServico, aoExcluirServico, aoSalvarPacote, aoExcluirPacote, aoSalvarExpediente, aoSalvarFolgas, aoApagarFolga, aoSalvarBloqueio, aoApagarBloqueio }) {
+  const [tela, setTela] = useState(telaInicial);
   const [editando, setEditando] = useState(null); // item aberto no formulário (null = novo)
   const abrirFormulario = (nome, item = null) => { setEditando(item); setTela(nome); };
   const voltarInicio = () => setTela('inicio');

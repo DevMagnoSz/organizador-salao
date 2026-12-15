@@ -7,3 +7,4 @@ data/
 .claude/worktrees/
 massa-de-dados.json
 video/
+__pycache__/

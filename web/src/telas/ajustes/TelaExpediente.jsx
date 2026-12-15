@@ -43,13 +43,13 @@ function montarSemana(dias) {
     for (const f of dia.faixas) {
       const inicio = paraMinutos(f.inicio);
       const fim = paraMinutos(f.fim);
-      if (inicio === null || fim === null) return { erro: `${DIAS[i]}: informe o horário de cada faixa.` };
+      if (inicio === null || fim === null) return { erro: `${DIAS[i]}: informe o começo e o fim de cada período.` };
       if (fim <= inicio) return { erro: `${DIAS[i]}: o fim precisa ser depois do início.` };
       faixas.push({ inicio, fim });
     }
     faixas.sort((a, b) => a.inicio - b.inicio);
     for (let j = 1; j < faixas.length; j++) {
-      if (faixas[j].inicio < faixas[j - 1].fim) return { erro: `${DIAS[i]}: as faixas se sobrepõem.` };
+      if (faixas[j].inicio < faixas[j - 1].fim) return { erro: `${DIAS[i]}: os períodos se sobrepõem.` };
     }
     semana.push(faixas);
   }
@@ -133,12 +133,12 @@ export function TelaExpediente({ expediente, agendamentos, agora, aoSalvar, aoVo
               {dia.atende && dia.faixas.map((f, k) => (
                 <div className="linha expediente__faixa" key={k}>
                   <span>das</span>
-                  <input type="time" step="300" aria-label={`${nome}, início da faixa ${k + 1}`} value={f.inicio}
+                  <input type="time" step="300" aria-label={`${nome}, começo do período ${k + 1}`} value={f.inicio}
                     onChange={(e) => mudarHora(i, k, 'inicio', e.target.value)} />
                   <span>às</span>
-                  <input type="time" step="300" aria-label={`${nome}, fim da faixa ${k + 1}`} value={f.fim}
+                  <input type="time" step="300" aria-label={`${nome}, fim do período ${k + 1}`} value={f.fim}
                     onChange={(e) => mudarHora(i, k, 'fim', e.target.value)} />
-                  <button type="button" className="expediente__remover" aria-label="Remover faixa" onClick={() => removerFaixa(i, k)}>×</button>
+                  <button type="button" className="expediente__remover" aria-label="Remover período" onClick={() => removerFaixa(i, k)}>×</button>
                 </div>
               ))}
             </div>
@@ -146,7 +146,7 @@ export function TelaExpediente({ expediente, agendamentos, agora, aoSalvar, aoVo
               <button type="button" className="botao-secundario"
                 disabled={dia.faixas.length >= MAX_FAIXAS || !proximaFaixa(dia.faixas)}
                 onClick={() => adicionarFaixa(i, proximaFaixa(dia.faixas))}>
-                ＋ Adicionar faixa
+                ＋ Adicionar período
               </button>
             )}
           </section>
@@ -159,7 +159,7 @@ export function TelaExpediente({ expediente, agendamentos, agora, aoSalvar, aoVo
 
       <div className="formulario__campos">
         <div className="formulario__campo">
-          <label htmlFor="campo-passo">Passo da agenda</label>
+          <label htmlFor="campo-passo">Sugerir horários a cada</label>
           <select id="campo-passo" name="passo" value={passo} onChange={(e) => setPasso(Number(e.target.value))}>
             {PASSOS.map((min) => <option key={min} value={min}>{formatarDuracao(min)}</option>)}
           </select>
@@ -174,6 +174,10 @@ export function TelaExpediente({ expediente, agendamentos, agora, aoSalvar, aoVo
           <p className="ajuda">Tempo para limpar e preparar a mesa depois de cada cliente. Não conta antes do almoço nem no fim do dia.</p>
         </div>
       </div>
+
+      {erro && <p role="alert" className="erro">{erro}</p>}
+      {salvo && <p className="ajuda">Horário salvo.</p>}
+      <button type="submit" className="botao-primario" disabled={enviando}>Salvar horário</button>
     </form>
   );
 }

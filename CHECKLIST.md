@@ -50,3 +50,11 @@ Cada uma só mexe nos próprios arquivos; as specs completas estão na conversa 
 - [x] Encurtar para 20 s: abertura, Hoje, agendar pela sugestão, Agenda, Finanças (pizza e Ano), encerramento
 - [x] Conferir os quadros e a duração (`ffprobe`), copiar para `video/apresentacao.mp4`
 - [x] Guardar o roteiro em `scripts/gravar-video.py` + `npm run video` (massa → servidor → gravação → MP4 H.264 com `libopenh264`)
+
+## 6. Cliente cadastrada sozinha no agendamento + revisão de simplicidade
+- [x] Nome + telefone completo: cadastra em 5 s e já escolhe a cliente; "Agendar horário" cadastra junto se faltar
+- [x] Primeiro uso: "Cadastrar serviço" no cartão de Hoje abre o formulário de serviço; sem "curta demais" sem serviços
+- [x] Formulário de agendamento: botão "Agendar horário" embaixo, duração só depois do serviço, rola até o erro
+- [x] Horário de atendimento: "período" no lugar de "faixa", "Sugerir horários a cada", botão Salvar embaixo
+- [x] Tocar na aba atual volta ao começo dela
+- [x] Teste no navegador (390×844): cadastro automático, agendar com cliente nova, primeiro uso, sem erros de página

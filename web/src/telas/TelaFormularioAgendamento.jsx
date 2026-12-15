@@ -6,6 +6,10 @@ import '../estilos/formulario.css';
 import './TelaFormularioAgendamento.css';
 
 const NOVA = '__nova';
+const ESPERA_CADASTRO_MS = 5000;
+
+// Mesma regra de servicos/api.js: com DDD, 10 ou 11 números (aceita +55, espaços e traços).
+const telefoneCompleto = (texto) => /^\d{10,11}$/.test(texto.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''));
 
 function Campo({ id, rotulo, children }) {
   return (
@@ -39,6 +43,11 @@ export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes,
   const [observacoes, setObservacoes] = useState(agendamento?.observacoes ?? '');
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [cadastrada, setCadastrada] = useState(false);
+  const cadastrando = useRef(false);
+  const refErro = useRef(null);
+  // O formulário é comprido: o erro aparece no topo, então leva a tela até ele.
+  useEffect(() => { if (erro) refErro.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [erro]);
 
   const mostrarNova = clientes.length === 0 || clienteId === NOVA;
   const escolhidosCompletos = escolhidos.map((id) => servicos.find((s) => s.id === id)).filter(Boolean);
@@ -80,25 +89,45 @@ export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes,
     setEncaixe(false);
   }
 
+  // Devolve o id da cliente criada, ou null se falhou (o erro aparece no topo).
   async function cadastrarCliente() {
+    if (cadastrando.current) return null;
+    cadastrando.current = true;
     setErro('');
     setEnviando(true);
+    let id = crypto.randomUUID();
     try {
-      const id = crypto.randomUUID();
       await aoCriarCliente({ id, nome: nomeNova.trim(), telefone: telefoneNova.trim() });
       setMexeu(true);
       setClienteId(id);
       setNomeNova('');
       setTelefoneNova('');
+      setCadastrada(true);
     } catch (falha) {
       setErro(falha.message);
+      id = null;
     }
     setEnviando(false);
+    cadastrando.current = false;
+    return id;
   }
+
+  // Nome e telefone completos: 5 s depois da última tecla a cliente é cadastrada e já fica escolhida.
+  useEffect(() => {
+    if (!mostrarNova || !nomeNova.trim() || !telefoneCompleto(telefoneNova)) return undefined;
+    const espera = setTimeout(cadastrarCliente, ESPERA_CADASTRO_MS);
+    return () => clearTimeout(espera);
+  }, [mostrarNova, nomeNova, telefoneNova]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function enviar(evento) {
     evento.preventDefault();
-    if (!clienteId || clienteId === NOVA) return setErro('Escolha a cliente.');
+    let cliente = clienteId;
+    // Nova cliente digitada mas ainda não cadastrada: Salvar cadastra junto.
+    if (mostrarNova && nomeNova.trim()) {
+      cliente = await cadastrarCliente();
+      if (!cliente) return undefined;
+    }
+    if (!cliente || cliente === NOVA) return setErro('Escolha a cliente.');
     if (itens.length === 0) return setErro('Escolha ao menos um serviço.');
     if (!data) return setErro('Informe o dia.');
     if (!duracaoValida) return setErro('Duração entre 5 min e 12 h, de 5 em 5 minutos.');
@@ -111,7 +140,7 @@ export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes,
       await aoSalvar({
         ...agendamento,
         id: agendamento?.id ?? crypto.randomUUID(),
-        cliente_id: clienteId,
+        cliente_id: cliente,
         data,
         inicio_min: inicio,
         duracao_min: duracao,
@@ -146,16 +175,17 @@ export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes,
       </header>
 
       <div className="formulario__campos">
-        {erro && <p role="alert" className="formulario__erro">{erro}</p>}
+        {erro && <p role="alert" ref={refErro} className="formulario__erro">{erro}</p>}
 
         {clientes.length > 0 && (
           <Campo id="campo-cliente" rotulo="Cliente">
             <select id="campo-cliente" name="cliente_id" value={clienteId}
-              onChange={(e) => { setMexeu(true); setClienteId(e.target.value); }}>
+              onChange={(e) => { setMexeu(true); setCadastrada(false); setClienteId(e.target.value); }}>
               <option value="">Escolha a cliente</option>
               {clientes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
               <option value={NOVA}>＋ Nova cliente</option>
             </select>
+            {cadastrada && <p className="ajuda" role="status">Cliente cadastrada e escolhida.</p>}
           </Campo>
         )}
         {mostrarNova && (
@@ -163,10 +193,11 @@ export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes,
             <Campo id="campo-nome-nova" rotulo="Nome da cliente">
               <input id="campo-nome-nova" type="text" autoComplete="off" maxLength={80} value={nomeNova} onChange={(e) => setNomeNova(e.target.value)} />
             </Campo>
-            <Campo id="campo-telefone-nova" rotulo="Telefone (opcional)">
+            <Campo id="campo-telefone-nova" rotulo="Telefone com DDD (opcional)">
               <input id="campo-telefone-nova" type="tel" inputMode="tel" autoComplete="off" value={telefoneNova} onChange={(e) => setTelefoneNova(e.target.value)} />
             </Campo>
-            <button type="button" className="botao-secundario" disabled={enviando || !nomeNova.trim()} onClick={cadastrarCliente}>Cadastrar</button>
+            <p className="ajuda">Com nome e telefone preenchidos, ela é cadastrada sozinha em 5 segundos.</p>
+            <button type="button" className="botao-secundario" disabled={enviando || !nomeNova.trim()} onClick={cadastrarCliente}>Cadastrar agora</button>
           </div>
         )}
 
@@ -194,10 +225,12 @@ export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes,
           )}
         </fieldset>
 
-        <Campo id="campo-duracao" rotulo="Duração (min)">
-          <input id="campo-duracao" name="duracao" type="number" inputMode="numeric" step="5" min="5" max="720"
-            value={duracaoCampo} onChange={(e) => { setDuracaoManual(true); setDuracaoTexto(e.target.value); }} />
-        </Campo>
+        {(itens.length > 0 || duracaoManual) && (
+          <Campo id="campo-duracao" rotulo="Duração (min)">
+            <input id="campo-duracao" name="duracao" type="number" inputMode="numeric" step="5" min="5" max="720"
+              value={duracaoCampo} onChange={(e) => { setDuracaoManual(true); setDuracaoTexto(e.target.value); }} />
+          </Campo>
+        )}
         {duracaoManual && (
           <button type="button" className="botao-texto agendamento__usar-soma" onClick={() => setDuracaoManual(false)}>Usar soma dos serviços</button>
         )}
@@ -216,7 +249,7 @@ export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes,
 
         <section className="agendamento__horarios" aria-labelledby="titulo-horario">
           <h2 id="titulo-horario" className="rotulo-grupo">Horário</h2>
-          {!duracaoValida && <p className="ajuda">Informe a duração para ver os horários.</p>}
+          {!duracaoValida && <p className="ajuda">{itens.length ? 'Informe a duração para ver os horários.' : 'Escolha o serviço para ver os horários livres.'}</p>}
           {duracaoValida && sugestoes.length === 0 && (
             <p className="ajuda">Nenhum horário livre para {formatarDuracao(duracao)} neste dia.</p>
           )}
@@ -253,6 +286,10 @@ export function TelaFormularioAgendamento({ agendamento, inicial = {}, clientes,
         <Campo id="campo-observacoes" rotulo="Observações (opcional)">
           <textarea id="campo-observacoes" name="observacoes" rows={3} maxLength={1000} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} />
         </Campo>
+
+        <button type="submit" className="botao-primario" disabled={enviando || Boolean(ocupado && !encaixe)}>
+          {enviando ? 'Salvando…' : edicao ? 'Salvar alterações' : 'Agendar horário'}
+        </button>
       </div>
     </form>
   );

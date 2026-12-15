@@ -4,11 +4,16 @@ import './CartaoHorariosLivres.css';
 
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 
-export function CartaoHorariosLivres({ hoje, agoraMin, dados, servicos, aoEscolher }) {
+export function CartaoHorariosLivres({ hoje, agoraMin, dados, servicos, aoEscolher, aoCadastrarServicos }) {
   const [escolhido, setEscolhido] = useState(null);
   const ativos = servicos.filter((s) => s.ativo !== false);
   if (!ativos.length) {
-    return <section className="horarios-livres"><p className="horarios-livres__aviso">Cadastre seus serviços em Ajustes para ver os horários livres.</p></section>;
+    return (
+      <section className="horarios-livres">
+        <p className="horarios-livres__aviso">Para começar, cadastre os serviços que você faz (nome, tempo e preço). Depois os horários livres aparecem aqui.</p>
+        <button type="button" className="horarios-livres__chip horarios-livres__chip--primeiro" onClick={aoCadastrarServicos}>Cadastrar serviço</button>
+      </section>
+    );
   }
 
   // Padrão: o serviço mais agendado (empate: o primeiro da lista).
